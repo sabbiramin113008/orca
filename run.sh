@@ -1,23 +1,29 @@
 #!/usr/bin/env bash
 # Build and start Orca locally.
 #
-#   ./run.sh                  build, start Orca, open the browser
-#   ./run.sh --emulator       also start AWS Emulator in Docker (stopped again when you press Ctrl+C)
+#   ./run.sh                  build, start AWS Emulator in Docker, start Orca, open the browser
+#   ./run.sh --no-emulator    start Orca only (use an emulator you already run)
 #   ./run.sh --no-open        do not open the browser; just print the launch URL
 #   ./run.sh --port 9400      any other flag is passed to Orca (--port, --emulator-dir, --read-only, --no-open)
 #
+# Ctrl+C stops Orca and the emulator it started. If Docker is missing or not running, Orca still starts.
 # Orca watches ~/.aws/emulator by default (override with ORCA_EMULATOR_DIR or --emulator-dir).
 set -euo pipefail
+
+# Everything lives in main() so bash parses the whole script before running any of it. Editing a script
+# that is already running is then harmless.
+main() {
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-WITH_EMULATOR=0
+WITH_EMULATOR=1
 ARGS=()
 for a in "$@"; do
   case "$a" in
-    --emulator) WITH_EMULATOR=1 ;;
-    -h|--help) sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --emulator) WITH_EMULATOR=1 ;;   # the default; kept for older habits
+    --no-emulator) WITH_EMULATOR=0 ;;
+    -h|--help) sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) ARGS+=("$a") ;;
   esac
 done
@@ -41,7 +47,7 @@ done
 say "Building (web app, then server)"
 pnpm -C server build >/dev/null
 
-# --- optional emulator in Docker -----------------------------------------------------------------
+# --- emulator in Docker (default; skip with --no-emulator) -----------------------------------------------------------------
 EMULATOR_DIR="${ORCA_EMULATOR_DIR:-$HOME/.aws/emulator}"
 EMU_NAME="orca-dev-emulator"
 EMU_PORT="${EMULATOR_PORT:-9297}"
@@ -53,10 +59,16 @@ stop_emulator() {
   fi
 }
 
-if [ "$WITH_EMULATOR" = 1 ]; then
-  command -v docker >/dev/null || die "--emulator needs Docker."
-  docker info >/dev/null 2>&1 || die "Docker is installed but not running. Start Docker Desktop and try again."
+if [ "$WITH_EMULATOR" = 1 ] && ! command -v docker >/dev/null; then
+  say "Docker is not installed, so no emulator will be started. Orca will wait for one (see --no-emulator)."
+  WITH_EMULATOR=0
+fi
+if [ "$WITH_EMULATOR" = 1 ] && ! docker info >/dev/null 2>&1; then
+  say "Docker is installed but not running, so no emulator will be started. Start Docker Desktop and re-run to include it."
+  WITH_EMULATOR=0
+fi
 
+if [ "$WITH_EMULATOR" = 1 ]; then
   if ! docker image inspect aws-emulator >/dev/null 2>&1; then
     case "$(uname -m)" in
       arm64|aarch64) RPM="aws-emulator-aarch64.rpm" ;;
@@ -99,3 +111,7 @@ ORCA_PID=$!
 trap 'kill -TERM "$ORCA_PID" 2>/dev/null || true' INT TERM
 wait "$ORCA_PID" || true      # returns early when a trapped signal arrives
 wait "$ORCA_PID" 2>/dev/null || true
+}
+
+main "$@"
+exit $?
