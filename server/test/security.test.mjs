@@ -125,7 +125,8 @@ test("strict CSP and security headers on every kind of response", async () => {
     assert.match(csp, /script-src 'self'/);
     assert.match(csp, /frame-ancestors 'none'/);
     assert.match(csp, /object-src 'none'/);
-    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|https?:|\*/);
+    // Everything except the (documented) inline-style-attribute allowance must be free of unsafe keywords and external origins.
+    assert.doesNotMatch(csp.replace("style-src-attr 'unsafe-inline'", ""), /unsafe-inline|unsafe-eval|https?:|\*/);
     assert.equal(r.headers["x-content-type-options"], "nosniff");
     assert.equal(r.headers["referrer-policy"], "no-referrer");
     assert.equal(r.headers["x-frame-options"], "DENY");
@@ -149,7 +150,12 @@ test("CSP nonce: fresh per response, identical in the header and the page, never
   assert.ok(!asset.body.includes("nonce"));
   // Scripts stay locked down: the nonce is for styles only.
   assert.match(a.headers["content-security-policy"], /script-src 'self'(;|$)/);
-  assert.doesNotMatch(a.headers["content-security-policy"], /unsafe-inline|unsafe-eval/);
+  // 'unsafe-inline' appears ONLY in style-src-attr (inline style attributes); never for scripts or <style> elements.
+  const directives = Object.fromEntries(a.headers["content-security-policy"].split("; ").map((d) => [d.split(" ")[0], d]));
+  assert.equal(directives["style-src-attr"], "style-src-attr 'unsafe-inline'");
+  for (const [name, value] of Object.entries(directives)) {
+    if (name !== "style-src-attr") assert.doesNotMatch(value, /unsafe-inline|unsafe-eval|unsafe-hashes/, name);
+  }
 });
 
 test("the built SPA is CSP-compatible: no inline scripts or styles, no external origins", () => {

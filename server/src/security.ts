@@ -61,6 +61,10 @@ export function buildCsp(nonce: string): string {
     "default-src 'self'",
     "script-src 'self'",
     `style-src 'self' 'nonce-${nonce}'`,
+    // Inline style ATTRIBUTES only. CodeMirror sets two (`tab-size: 4` and a hidden measuring element) through
+    // script, and the CSP spec lets only 'unsafe-inline' allow that (hashes do not apply to script-set styles).
+    // Scripts and <style> elements stay locked down; attributes cannot run code.
+    "style-src-attr 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
