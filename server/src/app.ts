@@ -6,7 +6,9 @@ import {
   handleTokenSwap,
   hasSession,
 } from "./security.js";
+import { streamActivity, type ActivityLog } from "./activity.js";
 import type { InstanceRegistry } from "./instances.js";
+import { handleProxy } from "./proxy.js";
 import { serveStatic } from "./static.js";
 
 export interface AppOptions {
@@ -14,6 +16,9 @@ export interface AppOptions {
   /** The port the server is actually listening on (known only after `listen`). */
   getPort: () => number;
   instances?: InstanceRegistry;
+  activity?: ActivityLog;
+  readOnly?: boolean;
+  version?: string;
   /** Override the SPA directory (tests). */
   webRoot?: string;
 }
@@ -59,7 +64,15 @@ export function createApp(opts: AppOptions) {
       if (pathname === "/api/instances" && req.method === "GET" && opts.instances) {
         return json(res, 200, { instances: opts.instances.list() });
       }
-      // More routes arrive in later tasks (T-201 /aws proxy, T-203 activity, /api/meta).
+      if (pathname === "/api/activity/stream" && req.method === "GET" && opts.activity) {
+        return streamActivity(req, res, opts.activity);
+      }
+      if (pathname === "/api/meta" && req.method === "GET") {
+        return json(res, 200, { version: opts.version ?? "0.0.0", readOnly: opts.readOnly ?? false });
+      }
+      if (/^\/aws(\/|$)/.test(pathname) && opts.instances && opts.activity) {
+        return handleProxy(req, res, { instances: opts.instances, activity: opts.activity, readOnly: opts.readOnly ?? false });
+      }
       return json(res, 404, { error: "not_found" });
     }
 

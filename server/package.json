@@ -15,6 +15,11 @@
     "build:server": "tsc"
   },
   "devDependencies": {
+    "@aws-sdk/client-cloudwatch-logs": "^3.1172.0",
+    "@aws-sdk/client-dynamodb": "^3.1172.0",
+    "@aws-sdk/client-s3": "^3.1172.0",
+    "@aws-sdk/client-sqs": "^3.1172.0",
+    "@smithy/fetch-http-handler": "^5.8.1",
     "@types/node": "^20.14.0",
     "oxlint": "^1.94.0",
     "typescript": "^5.6.0"
@@ -25,5 +30,9 @@
   "files": [
     "dist"
   ],
-  "packageManager": "pnpm@12.11.2"
+  "packageManager": "pnpm@12.11.2",
+  "dependencies": {
+    "@smithy/hash-node": "^4.5.2",
+    "@smithy/signature-v4": "^5.7.5"
+  }
 }

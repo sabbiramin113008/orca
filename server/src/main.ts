@@ -4,6 +4,8 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { readFileSync } from "node:fs";
+import { ActivityLog } from "./activity.js";
 import { createApp } from "./app.js";
 import { defaultEmulatorDir, InstanceRegistry } from "./instances.js";
 import { newToken } from "./security.js";
@@ -28,7 +30,16 @@ const emulatorDir = path.resolve(values["emulator-dir"] ?? defaultEmulatorDir())
 const token = newToken();
 let listeningPort = port;
 const instances = new InstanceRegistry({ dir: emulatorDir });
-const handle = createApp({ token, getPort: () => listeningPort, instances });
+const activity = new ActivityLog(500);
+const version = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
+const handle = createApp({
+  token,
+  getPort: () => listeningPort,
+  instances,
+  activity,
+  readOnly: values["read-only"] ?? false,
+  version,
+});
 
 const server = createServer((req, res) => {
   handle(req, res).catch(() => {
