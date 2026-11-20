@@ -5,6 +5,7 @@ import {
   checkOrigin,
   handleTokenSwap,
   hasSession,
+  newNonce,
 } from "./security.js";
 import { streamActivity, type ActivityLog } from "./activity.js";
 import type { InstanceRegistry } from "./instances.js";
@@ -39,7 +40,8 @@ const PROTECTED = /^\/(api|aws)(\/|$)/;
 
 export function createApp(opts: AppOptions) {
   return async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    applySecurityHeaders(res);
+    const nonce = newNonce()
+    applySecurityHeaders(res, nonce);
     const port = opts.getPort();
 
     // Order matters: Host and Origin checks come before anything else, including static files.
@@ -82,6 +84,6 @@ export function createApp(opts: AppOptions) {
       return json(res, 404, { error: "not_found" });
     }
 
-    return serveStatic(req, res, opts.webRoot);
+    return serveStatic(req, res, opts.webRoot, nonce);
   };
 }

@@ -25,6 +25,7 @@ function run(cmd, args) {
 for (const rt of runtimes) {
   const { p, firstLine } = await run(rt, ["--port", "0", "--no-open"]);
   p.removeAllListeners("exit");
+  try {
     assert.match(firstLine, /^http:\/\/127\.0\.0\.1:\d+\/\?token=[A-Za-z0-9_-]{43}$/);
   const base = new URL(firstLine).origin + "/";
   // The launch URL swaps the token for a cookie and redirects.
@@ -38,7 +39,9 @@ for (const rt of runtimes) {
   assert.match(root.headers.get("content-type") ?? "", /text\/html/);
   const shell = await root.text();
   assert.match(shell, /<div id="root">/);
-  assert.equal(await (await fetch(base + "s3/buckets/foo")).text(), shell);
+  // The page carries a fresh CSP nonce per response, so compare with the nonce blanked out.
+  const blank = (html) => html.replace(/content="[A-Za-z0-9+/=]{20,}"/, 'content=""');
+  assert.equal(blank(await (await fetch(base + "s3/buckets/foo")).text()), blank(shell));
 
   // A real hashed asset is served with the right type; a missing one is a 404, not the shell.
   const assets = fileURLToPath(new URL("../dist/web/assets/", import.meta.url));
@@ -63,7 +66,9 @@ for (const rt of runtimes) {
     assert.ok(!body.includes("orca-server"), `traversal ${p} leaked package.json`);
   }
   assert.equal((await fetch(base, { method: "POST" })).status, 405);
-  p.kill();
+  } finally {
+    p.kill(); // never leave the server running, even when an assertion above failed
+  }
   const bad = spawnSync(rt, [entry, "--port", "abc"]);
   assert.equal(bad.status, 2);
   console.log(`ok: ${rt}`);

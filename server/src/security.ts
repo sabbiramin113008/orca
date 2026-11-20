@@ -46,12 +46,21 @@ export function hasSession(req: IncomingMessage, token: string): boolean {
   return value !== undefined && safeEqual(value, token);
 }
 
-/** §7.5: strict CSP and friends. No CORS headers are ever sent (§7.4). */
-export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
-  "content-security-policy": [
+/** Fresh random nonce for one response (see `buildCsp`). */
+export function newNonce(): string {
+  return randomBytes(16).toString("base64")
+}
+
+/**
+ * §7.5: strict CSP. No inline scripts, no external origins. `style-src` allows our own files plus ONE
+ * per-request nonce, which exists only so CodeMirror can attach its stylesheet (it injects a <style>
+ * element at runtime). A nonce is unguessable per response, unlike `'unsafe-inline'`.
+ */
+export function buildCsp(nonce: string): string {
+  return [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self'",
+    `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
@@ -59,16 +68,21 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-  ].join("; "),
+  ].join("; ")
+}
+
+/** Everything but the CSP (which needs the nonce). No CORS headers are ever sent (§7.4). */
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "referrer-policy": "no-referrer",
   "cross-origin-resource-policy": "same-origin",
   "cross-origin-opener-policy": "same-origin",
-};
+}
 
-export function applySecurityHeaders(res: ServerResponse): void {
-  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+export function applySecurityHeaders(res: ServerResponse, nonce: string): void {
+  res.setHeader("content-security-policy", buildCsp(nonce))
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v)
 }
 
 /** `GET /?token=…`: swap the launch token for an HttpOnly cookie and redirect (§7.2). */

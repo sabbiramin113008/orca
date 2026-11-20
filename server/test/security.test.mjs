@@ -132,6 +132,26 @@ test("strict CSP and security headers on every kind of response", async () => {
   }
 });
 
+test("CSP nonce: fresh per response, identical in the header and the page, never on assets or errors", async () => {
+  const nonceOf = (csp) => /style-src 'self' 'nonce-([A-Za-z0-9+/=]+)'/.exec(csp)?.[1];
+  const a = await req("/");
+  const b = await req("/s3/buckets/x");
+  const na = nonceOf(a.headers["content-security-policy"]);
+  const nb = nonceOf(b.headers["content-security-policy"]);
+  assert.ok(na && nb, "nonce in style-src");
+  assert.notEqual(na, nb, "different nonce each response");
+  assert.ok(Buffer.from(na, "base64").length >= 16, "at least 128 bits");
+  assert.match(a.body, new RegExp(`<meta name="csp-nonce" content="${na.replace(/[+/=]/g, "\\$&")}"`), "page carries the same nonce");
+  assert.ok(!a.body.includes("__ORCA_CSP_NONCE__"), "placeholder replaced");
+  assert.ok(!b.body.includes(na), "a different response does not contain another response's nonce");
+  assert.equal(a.headers["cache-control"], "no-store", "a page with a per-response nonce must not be cached");
+  const asset = await req("/assets/missing.js");
+  assert.ok(!asset.body.includes("nonce"));
+  // Scripts stay locked down: the nonce is for styles only.
+  assert.match(a.headers["content-security-policy"], /script-src 'self'(;|$)/);
+  assert.doesNotMatch(a.headers["content-security-policy"], /unsafe-inline|unsafe-eval/);
+});
+
 test("the built SPA is CSP-compatible: no inline scripts or styles, no external origins", () => {
   const html = readFileSync(new URL("../dist/web/index.html", import.meta.url), "utf8");
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, "inline <script>");

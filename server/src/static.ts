@@ -1,5 +1,5 @@
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +32,7 @@ export async function serveStatic(
   req: IncomingMessage,
   res: ServerResponse,
   root: string = webRoot,
+  nonce?: string,
 ): Promise<void> {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { allow: "GET, HEAD" }).end();
@@ -73,6 +74,13 @@ export async function serveStatic(
   }
 
   const ext = path.extname(file);
+  if (path.basename(file) === "index.html" && nonce !== undefined) {
+    // The page carries this response's CSP nonce so the app can pass it to libraries that inject styles.
+    const html = (await readFile(file, "utf8")).replaceAll("__ORCA_CSP_NONCE__", nonce);
+    res.writeHead(200, { "content-type": TYPES[ext]!, "cache-control": "no-store", "content-length": Buffer.byteLength(html) });
+    res.end(req.method === "HEAD" ? undefined : html);
+    return;
+  }
   const immutable = rel.startsWith("assets" + path.sep);
   res.writeHead(200, {
     "content-type": TYPES[ext] ?? "application/octet-stream",

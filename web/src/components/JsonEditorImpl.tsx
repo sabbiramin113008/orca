@@ -5,6 +5,7 @@ import { EditorState } from "@codemirror/state"
 import { EditorView, keymap, lineNumbers } from "@codemirror/view"
 import { tags as t } from "@lezer/highlight"
 import { useEffect, useRef } from "react"
+import { cspNonce } from "@/lib/csp"
 
 // Colours come from the theme tokens, so light and dark both work (§6.2.1).
 const theme = EditorView.theme({
@@ -49,6 +50,8 @@ export default function JsonEditorImpl({ value, onChange, readOnly = false, heig
           bracketMatching(),
           keymap.of([...defaultKeymap, ...historyKeymap]),
           json(),
+          // CodeMirror injects a <style> element; the CSP only allows it with this response's nonce.
+          ...(cspNonce() ? [EditorView.cspNonce.of(cspNonce()!)] : []),
           theme,
           syntaxHighlighting(highlight),
           EditorState.readOnly.of(readOnly),

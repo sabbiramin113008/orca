@@ -199,7 +199,7 @@ export async function handleProxy(req: IncomingMessage, res: ServerResponse, opt
     (ur) => {
       const out: Record<string, string | string[]> = {};
       for (const [k, v] of Object.entries(ur.headers)) {
-        if (v === undefined || DROP_RESPONSE.test(k) || k.toLowerCase() in SECURITY_HEADERS) continue;
+        if (v === undefined || DROP_RESPONSE.test(k) || k.toLowerCase() in SECURITY_HEADERS || k.toLowerCase() === "content-security-policy") continue;
         out[k] = v;
       }
       res.writeHead(ur.statusCode ?? 502, out);
