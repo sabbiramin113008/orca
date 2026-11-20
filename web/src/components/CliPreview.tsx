@@ -8,7 +8,7 @@ export function CliPreview({ command }: { command: string }) {
         Same thing with the AWS CLI
         <CopyButton value={command} label="Copy as AWS CLI" />
       </div>
-      <code className="block break-all text-xs">{command}</code>
+      <code className="block whitespace-pre-wrap break-all text-xs">{command}</code>
     </div>
   )
 }

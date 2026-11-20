@@ -34,6 +34,11 @@ export interface DataTableProps<T> {
   getRowId?: (row: T, index: number) => string
   onRowClick?: (row: T) => void
   selectable?: boolean
+  /** Rows for which the checkbox is offered (default: all). */
+  canSelect?: (row: T) => boolean
+  /** Controlled filter text (e.g. kept in the URL). When omitted the table keeps its own. */
+  filter?: string
+  onFilterChange?: (value: string) => void
   onSelectionChange?: (rows: T[]) => void
   filterPlaceholder?: string
   /** Extra controls next to the filter box (buttons, etc.). */
@@ -57,13 +62,18 @@ export function DataTable<T>({
   getRowId,
   onRowClick,
   selectable,
+  canSelect,
+  filter: controlledFilter,
+  onFilterChange,
   onSelectionChange,
   filterPlaceholder = "Filter",
   toolbar,
   initialRect = { width: 1000, height: 600 },
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
-  const [filter, setFilter] = useState("")
+  const [ownFilter, setOwnFilter] = useState("")
+  const filter = controlledFilter ?? ownFilter
+  const setFilter = (v: string) => (onFilterChange ? onFilterChange(v) : setOwnFilter(v))
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
   const allColumns = useMemo<ColumnDef<T, unknown>[]>(() => {
@@ -84,7 +94,8 @@ export function DataTable<T>({
           onChange={table.getToggleAllRowsSelectedHandler()}
         />
       ),
-      cell: ({ row }) => (
+      cell: ({ row }) =>
+        !row.getCanSelect() ? null : (
         <input
           type="checkbox"
           aria-label="Select row"
@@ -102,9 +113,9 @@ export function DataTable<T>({
     columns: allColumns,
     state: { sorting, globalFilter: filter, rowSelection },
     onSortingChange: setSorting,
-    onGlobalFilterChange: setFilter,
+    onGlobalFilterChange: (u) => setFilter(typeof u === "function" ? u(filter) : u),
     onRowSelectionChange: setRowSelection,
-    enableRowSelection: selectable ?? false,
+    enableRowSelection: selectable ? (row) => (canSelect ? canSelect(row.original) : true) : false,
     sortDescFirst: false,
     ...(getRowId ? { getRowId } : {}),
     getCoreRowModel: getCoreRowModel(),
