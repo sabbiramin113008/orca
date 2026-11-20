@@ -25,8 +25,12 @@ function run(cmd, args) {
 for (const rt of runtimes) {
   const { p, firstLine } = await run(rt, ["--port", "0", "--no-open"]);
   p.removeAllListeners("exit");
-  assert.match(firstLine, /^http:\/\/127\.0\.0\.1:\d+\/$/);
-  const base = firstLine;
+    assert.match(firstLine, /^http:\/\/127\.0\.0\.1:\d+\/\?token=[A-Za-z0-9_-]{43}$/);
+  const base = new URL(firstLine).origin + "/";
+  // The launch URL swaps the token for a cookie and redirects.
+  const swap = await fetch(firstLine, { redirect: "manual" });
+  assert.equal(swap.status, 302);
+  assert.match(swap.headers.get("set-cookie") ?? "", /HttpOnly; SameSite=Strict/);
 
   // SPA shell at / and on unknown extensionless routes (client-side routing).
   const root = await fetch(base);
@@ -43,7 +47,7 @@ for (const rt of runtimes) {
   assert.equal(jsRes.status, 200);
   assert.match(jsRes.headers.get("content-type") ?? "", /javascript/);
   assert.equal((await fetch(base + "assets/missing.js")).status, 404);
-  assert.equal((await fetch(base + "api/nope")).status, 404);
+  assert.equal((await fetch(base + "api/nope")).status, 401);
 
   // Path traversal must never leak files outside dist/web.
   for (const p of ["/../package.json", "/%2e%2e/package.json", "/..%2fpackage.json", "/%00"]) {

@@ -11,7 +11,7 @@
     "build": "pnpm -C ../web build && tsc && node scripts/copy-web.mjs",
     "lint": "oxlint && tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm build && node scripts/smoke.mjs",
+    "test": "pnpm build && node --test test/*.test.mjs && node scripts/smoke.mjs",
     "build:server": "tsc"
   },
   "devDependencies": {
