@@ -1,0 +1,6 @@
+#!/bin/sh
+# Guard-rail: commit messages in this repo carry no Co-Authored-By trailers (see Docs/midconcern.md).
+if grep -qiE '^[[:space:]]*co-authored-by:' "$1"; then
+  echo "commit rejected: remove the Co-Authored-By line from the message." >&2
+  exit 1
+fi
