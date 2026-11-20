@@ -2,6 +2,8 @@
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { request } from "node:http";
+import { readdirSync } from "node:fs";
 
 const entry = fileURLToPath(new URL("../dist/main.js", import.meta.url));
 const runtimes = ["node", "bun"].filter(
@@ -24,7 +26,39 @@ for (const rt of runtimes) {
   const { p, firstLine } = await run(rt, ["--port", "0", "--no-open"]);
   p.removeAllListeners("exit");
   assert.match(firstLine, /^http:\/\/127\.0\.0\.1:\d+\/$/);
-  assert.equal(await (await fetch(firstLine)).text(), "orca: hello\n");
+  const base = firstLine;
+
+  // SPA shell at / and on unknown extensionless routes (client-side routing).
+  const root = await fetch(base);
+  assert.equal(root.status, 200);
+  assert.match(root.headers.get("content-type") ?? "", /text\/html/);
+  const shell = await root.text();
+  assert.match(shell, /<div id="root">/);
+  assert.equal(await (await fetch(base + "s3/buckets/foo")).text(), shell);
+
+  // A real hashed asset is served with the right type; a missing one is a 404, not the shell.
+  const assets = fileURLToPath(new URL("../dist/web/assets/", import.meta.url));
+  const js = readdirSync(assets).find((f) => f.endsWith(".js"));
+  const jsRes = await fetch(base + "assets/" + js);
+  assert.equal(jsRes.status, 200);
+  assert.match(jsRes.headers.get("content-type") ?? "", /javascript/);
+  assert.equal((await fetch(base + "assets/missing.js")).status, 404);
+  assert.equal((await fetch(base + "api/nope")).status, 404);
+
+  // Path traversal must never leak files outside dist/web.
+  for (const p of ["/../package.json", "/%2e%2e/package.json", "/..%2fpackage.json", "/%00"]) {
+    const { status, body } = await new Promise((resolve, reject) => {
+      const r = request({ host: "127.0.0.1", port: new URL(base).port, path: p }, (res) => {
+        let b = "";
+        res.on("data", (d) => (b += d));
+        res.on("end", () => resolve({ status: res.statusCode, body: b }));
+      });
+      r.on("error", reject).end();
+    });
+    assert.notEqual(status, 200, `traversal ${p} returned 200`);
+    assert.ok(!body.includes("orca-server"), `traversal ${p} leaked package.json`);
+  }
+  assert.equal((await fetch(base, { method: "POST" })).status, 405);
   p.kill();
   const bad = spawnSync(rt, [entry, "--port", "abc"]);
   assert.equal(bad.status, 2);

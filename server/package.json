@@ -8,10 +8,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "pnpm -C ../web build && tsc && node scripts/copy-web.mjs",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm build && node scripts/smoke.mjs"
+    "test": "pnpm build && node scripts/smoke.mjs",
+    "build:server": "tsc"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

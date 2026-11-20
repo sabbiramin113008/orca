@@ -2,6 +2,7 @@
 import { createServer } from "node:http";
 import { parseArgs } from "node:util";
 import type { AddressInfo } from "node:net";
+import { serveStatic } from "./static.js";
 
 const { values } = parseArgs({
   options: {
@@ -19,9 +20,11 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
   process.exit(2);
 }
 
-const server = createServer((_req, res) => {
-  res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
-  res.end("orca: hello\n");
+const server = createServer((req, res) => {
+  serveStatic(req, res).catch(() => {
+    if (!res.headersSent) res.writeHead(500);
+    res.end();
+  });
 });
 
 // Bind to loopback only (PROJECT.md §7.1). There is deliberately no flag to change this.
