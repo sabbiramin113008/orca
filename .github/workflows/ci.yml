@@ -34,9 +34,10 @@ jobs:
         working-directory: web
       - run: pnpm typecheck
         working-directory: web
+      - run: pnpm test
+        working-directory: web
       - run: pnpm build
         working-directory: web
-      # No unit tests exist yet; add a real `test` script with the first web test.
       - run: pnpm audit --prod
         working-directory: web
 

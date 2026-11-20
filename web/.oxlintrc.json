@@ -17,11 +17,15 @@
   "overrides": [
     {
       "files": [
-        "src/components/ui/**"
+        "src/components/ui/**",
+        "src/routes/**"
       ],
       "rules": {
         "react/only-export-components": "off"
       }
     }
+  ],
+  "ignorePatterns": [
+    "src/routeTree.gen.ts"
   ]
 }
