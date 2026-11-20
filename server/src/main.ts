@@ -1,8 +1,11 @@
 #!/usr/bin/env node
+import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { parseArgs } from "node:util";
 import type { AddressInfo } from "node:net";
+import path from "node:path";
+import { parseArgs } from "node:util";
 import { createApp } from "./app.js";
+import { defaultEmulatorDir, InstanceRegistry } from "./instances.js";
 import { newToken } from "./security.js";
 
 const { values } = parseArgs({
@@ -21,9 +24,12 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
   process.exit(2);
 }
 
+const emulatorDir = path.resolve(values["emulator-dir"] ?? defaultEmulatorDir());
 const token = newToken();
 let listeningPort = port;
-const handle = createApp({ token, getPort: () => listeningPort });
+const instances = new InstanceRegistry({ dir: emulatorDir });
+const handle = createApp({ token, getPort: () => listeningPort, instances });
+
 const server = createServer((req, res) => {
   handle(req, res).catch(() => {
     if (!res.headersSent) res.writeHead(500);
@@ -31,9 +37,46 @@ const server = createServer((req, res) => {
   });
 });
 
+function openBrowser(url: string): void {
+  const [cmd, args]: [string, string[]] =
+    process.platform === "darwin"
+      ? ["open", [url]]
+      : process.platform === "win32"
+        ? ["cmd", ["/c", "start", "", url]]
+        : ["xdg-open", [url]];
+  try {
+    const child = spawn(cmd, args, { stdio: "ignore", detached: true });
+    child.on("error", () => {}); // no browser available: the URL is already printed
+    child.unref();
+  } catch {
+    /* ignore */
+  }
+}
+
+server.on("error", (err: NodeJS.ErrnoException) => {
+  console.error(
+    err.code === "EADDRINUSE"
+      ? `port ${port} is already in use; pick another with --port (or --port 0 for any free port)`
+      : `server error: ${err.message}`,
+  );
+  process.exit(1);
+});
+
 // Bind to loopback only (PROJECT.md §7.1). There is deliberately no flag to change this.
 server.listen(port, "127.0.0.1", () => {
   listeningPort = (server.address() as AddressInfo).port;
-  // First line of output is the launch URL (§9.2).
-  console.log(`http://127.0.0.1:${listeningPort}/?token=${token}`);
+  const url = `http://127.0.0.1:${listeningPort}/?token=${token}`;
+  // First line of output is the launch URL (§9.2). Everything else goes to stderr.
+  console.log(url);
+  console.error(`watching ${emulatorDir}`);
+  void instances.start();
+  if (!values["no-open"]) openBrowser(url);
 });
+
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+  process.on(sig, () => {
+    instances.stop();
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 500).unref();
+  });
+}

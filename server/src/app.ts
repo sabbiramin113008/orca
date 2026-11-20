@@ -6,12 +6,14 @@ import {
   handleTokenSwap,
   hasSession,
 } from "./security.js";
+import type { InstanceRegistry } from "./instances.js";
 import { serveStatic } from "./static.js";
 
 export interface AppOptions {
   token: string;
   /** The port the server is actually listening on (known only after `listen`). */
   getPort: () => number;
+  instances?: InstanceRegistry;
   /** Override the SPA directory (tests). */
   webRoot?: string;
 }
@@ -54,7 +56,10 @@ export function createApp(opts: AppOptions) {
       if (!hasSession(req, opts.token)) {
         return json(res, 401, { error: "unauthorized", message: "open Orca using the launch URL printed at startup" });
       }
-      // Routes arrive in later tasks (T-104 /api/instances, T-201 /aws proxy).
+      if (pathname === "/api/instances" && req.method === "GET" && opts.instances) {
+        return json(res, 200, { instances: opts.instances.list() });
+      }
+      // More routes arrive in later tasks (T-201 /aws proxy, T-203 activity, /api/meta).
       return json(res, 404, { error: "not_found" });
     }
 
