@@ -8,6 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { CliPreview } from "@/components/CliPreview"
+import { ErrorState } from "@/components/ErrorState"
 import { Input } from "@/components/ui/input"
 
 export interface ConfirmDialogProps {
@@ -19,6 +21,8 @@ export interface ConfirmDialogProps {
   destructive?: boolean
   /** When set, the user must type exactly this to enable the button (§5.7: deleting a bucket or table). */
   confirmText?: string
+  /** The equivalent AWS CLI command, shown with a copy button (§5.6). */
+  cli?: string
   onConfirm: () => void | Promise<void>
 }
 
@@ -31,16 +35,20 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   )
 }
 
-function ConfirmBody({ onOpenChange, title, description, confirmLabel, destructive, confirmText, onConfirm }: ConfirmDialogProps) {
+function ConfirmBody({ onOpenChange, title, description, confirmLabel, destructive, confirmText, cli, onConfirm }: ConfirmDialogProps) {
   const [typed, setTyped] = useState("")
   const [pending, setPending] = useState(false)
+  const [error, setError] = useState<unknown>(undefined)
   const ready = confirmText === undefined || typed === confirmText
 
   async function run() {
     setPending(true)
+    setError(undefined)
     try {
       await onConfirm()
       onOpenChange(false)
+    } catch (e) {
+      setError(e) // shown verbatim; the dialog stays open so the user can retry or cancel
     } finally {
       setPending(false)
     }
@@ -60,6 +68,8 @@ function ConfirmBody({ onOpenChange, title, description, confirmLabel, destructi
           <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} className="mono" />
         </label>
       )}
+      {cli && <CliPreview command={cli} />}
+      {error !== undefined && <ErrorState compact error={error} />}
       <DialogFooter>
         <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
           Cancel

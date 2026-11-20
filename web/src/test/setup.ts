@@ -16,6 +16,7 @@ window.matchMedia ??= ((q: string) => ({
   addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
 })) as unknown as typeof window.matchMedia
 Element.prototype.scrollIntoView ??= () => {}
+window.scrollTo = (() => {}) as typeof window.scrollTo
 Element.prototype.hasPointerCapture ??= () => false
 
 // jsdom does no layout. TanStack Virtual reads clientWidth/clientHeight, so give elements a plausible size.
