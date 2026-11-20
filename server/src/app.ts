@@ -19,6 +19,8 @@ export interface AppOptions {
   activity?: ActivityLog;
   readOnly?: boolean;
   version?: string;
+  /** Folder being watched for instances; shown on the no-instance screen. */
+  emulatorDir?: string;
   /** Override the SPA directory (tests). */
   webRoot?: string;
 }
@@ -68,7 +70,11 @@ export function createApp(opts: AppOptions) {
         return streamActivity(req, res, opts.activity);
       }
       if (pathname === "/api/meta" && req.method === "GET") {
-        return json(res, 200, { version: opts.version ?? "0.0.0", readOnly: opts.readOnly ?? false });
+        return json(res, 200, {
+          version: opts.version ?? "0.0.0",
+          readOnly: opts.readOnly ?? false,
+          ...(opts.emulatorDir ? { emulatorDir: opts.emulatorDir } : {}),
+        });
       }
       if (/^\/aws(\/|$)/.test(pathname) && opts.instances && opts.activity) {
         return handleProxy(req, res, { instances: opts.instances, activity: opts.activity, readOnly: opts.readOnly ?? false });

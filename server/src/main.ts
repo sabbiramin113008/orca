@@ -39,6 +39,7 @@ const handle = createApp({
   activity,
   readOnly: values["read-only"] ?? false,
   version,
+  emulatorDir,
 });
 
 const server = createServer((req, res) => {
