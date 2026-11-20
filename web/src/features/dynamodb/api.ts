@@ -15,6 +15,7 @@ import {
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Item } from "@/features/dynamodb/dynamo-json"
 import { buildCreateTable, keyOf, keysOf, type KeyInfo, type NewTable, type TableKeys } from "@/features/dynamodb/keys"
+import { mapLimit } from "@/lib/concurrency"
 import { awsKey, useAws } from "@/lib/queries"
 
 export interface TableRow {
@@ -43,21 +44,6 @@ function toRow(name: string, t: TableDescription | undefined, describeError?: un
     created: t?.CreationDateTime,
     ...(describeError ? { describeError } : {}),
   }
-}
-
-/** Run `fn` over `items` with at most `limit` in flight. */
-export async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length)
-  let next = 0
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, async () => {
-      while (next < items.length) {
-        const i = next++
-        out[i] = await fn(items[i]!)
-      }
-    }),
-  )
-  return out
 }
 
 /** All tables with their status and keys. Polls while any table is still being created or deleted. */

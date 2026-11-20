@@ -1,16 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router"
-import { ServicePlaceholder } from "@/features/ServicePlaceholder"
-import { SERVICES } from "@/lib/services"
+import { createFileRoute, useNavigate } from "@tanstack/react-router"
+import { QueuePage } from "@/features/sqs/QueuePage"
 
 const str = (v: unknown): string | undefined => (typeof v === "string" && v !== "" ? v : undefined)
 
 export const Route = createFileRoute("/sqs/$queue")({
-  // Filters live in the URL so any view can be bookmarked or pasted into a bug report (§6.2.7).
-  validateSearch: (s: Record<string, unknown>): { q?: string } => ({ ...(str(s.q) ? { q: str(s.q)! } : {}) }),
+  validateSearch: (s: Record<string, unknown>): { q?: string } => ({ ...(str(s["q"]) ? { q: str(s["q"])! } : {}) }),
   component: Page,
 })
 
 function Page() {
   const { queue } = Route.useParams()
-  return <ServicePlaceholder service={SERVICES[2]!} resource={queue} />
+  const { q = "" } = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
+  return (
+    <QueuePage
+      key={queue}
+      queue={queue}
+      filter={q}
+      onFilterChange={(v) => void navigate({ search: (prev) => ({ ...prev, q: v || undefined }), replace: true })}
+      onDeleted={() => void navigate({ to: "/sqs", search: (prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) }) })}
+    />
+  )
 }
