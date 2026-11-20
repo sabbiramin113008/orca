@@ -1,18 +1,43 @@
 {
-  "name": "orca-server",
+  "name": "orca-console",
+  "version": "0.0.0",
+  "description": "Orca: a local web console for AWS Emulator. Not affiliated with or endorsed by Amazon Web Services.",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "version": "0.0.0",
-  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/sabbiramin113008/orca.git"
+  },
+  "keywords": [
+    "aws",
+    "emulator",
+    "console",
+    "local",
+    "s3",
+    "dynamodb",
+    "sqs"
+  ],
+  "bin": {
+    "orca-console": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
   "engines": {
     "node": ">=20"
   },
+  "packageManager": "pnpm@12.11.2",
   "scripts": {
     "build": "pnpm -C ../web build && tsc && node scripts/copy-web.mjs",
     "lint": "oxlint && tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "pnpm build && node --test test/*.test.mjs && node scripts/smoke.mjs",
     "build:server": "tsc"
+  },
+  "dependencies": {
+    "@smithy/hash-node": "^4.5.2",
+    "@smithy/signature-v4": "^5.7.5"
   },
   "devDependencies": {
     "@aws-sdk/client-cloudwatch-logs": "^3.1172.0",
@@ -23,16 +48,5 @@
     "@types/node": "^20.14.0",
     "oxlint": "^1.94.0",
     "typescript": "^5.6.0"
-  },
-  "bin": {
-    "orca": "dist/main.js"
-  },
-  "files": [
-    "dist"
-  ],
-  "packageManager": "pnpm@12.11.2",
-  "dependencies": {
-    "@smithy/hash-node": "^4.5.2",
-    "@smithy/signature-v4": "^5.7.5"
   }
 }
