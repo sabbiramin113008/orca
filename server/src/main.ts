@@ -1,4 +1,7 @@
+#!/usr/bin/env node
+import { createServer } from "node:http";
 import { parseArgs } from "node:util";
+import type { AddressInfo } from "node:net";
 
 const { values } = parseArgs({
   options: {
@@ -16,12 +19,14 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
   process.exit(2);
 }
 
-// Bind to loopback only (PROJECT.md §7.1). There is deliberately no flag to change this.
-const server = Bun.serve({
-  hostname: "127.0.0.1",
-  port,
-  fetch: () => new Response("orca: hello\n"),
+const server = createServer((_req, res) => {
+  res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+  res.end("orca: hello\n");
 });
 
-// First line of output is the launch URL (§9.2). Token arrives in T-101.
-console.log(`http://127.0.0.1:${server.port}/`);
+// Bind to loopback only (PROJECT.md §7.1). There is deliberately no flag to change this.
+server.listen(port, "127.0.0.1", () => {
+  const { port: actual } = server.address() as AddressInfo;
+  // First line of output is the launch URL (§9.2). Token arrives in T-101.
+  console.log(`http://127.0.0.1:${actual}/`);
+});
