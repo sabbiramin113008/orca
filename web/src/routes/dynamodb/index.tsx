@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { ServicePlaceholder } from "@/features/ServicePlaceholder"
-import { SERVICES } from "@/lib/services"
+import { TablesPage } from "@/features/dynamodb/TablesPage"
 
 export const Route = createFileRoute("/dynamodb/")({
-  component: () => <ServicePlaceholder service={SERVICES[1]!} />,
+  component: TablesPage,
 })
