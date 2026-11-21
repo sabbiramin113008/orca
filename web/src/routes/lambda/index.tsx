@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { ServicePlaceholder } from "@/features/ServicePlaceholder"
-import { SERVICES } from "@/lib/services"
+import { FunctionsPage } from "@/features/lambda/FunctionsPage"
 
 export const Route = createFileRoute("/lambda/")({
-  component: () => <ServicePlaceholder service={SERVICES[3]!} />,
+  component: FunctionsPage,
 })

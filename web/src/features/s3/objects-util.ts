@@ -1,18 +1,7 @@
 /** 5 MB: the largest object Orca previews inline (§5.2). */
 export const PREVIEW_LIMIT = 5 * 1024 * 1024
 
-export function formatBytes(n: number | undefined): string {
-  if (n === undefined) return "-"
-  if (n < 1024) return `${n} B`
-  const units = ["KB", "MB", "GB", "TB"]
-  let v = n / 1024
-  let i = 0
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024
-    i++
-  }
-  return `${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10} ${units[i]}`
-}
+export { formatBytes } from "@/lib/format"
 
 export type PreviewKind = "image" | "json" | "text"
 
