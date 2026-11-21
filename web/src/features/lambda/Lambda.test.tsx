@@ -15,7 +15,7 @@ vi.mock("@/components/JsonEditor", () => ({
 }))
 
 const list = (o = {}) => renderPage(<FunctionsPage />, { path: "/lambda", extraRoutes: [{ path: "/lambda/$name", element: <div /> }], ...o })
-const fnPage = (name = "orca-py", o: { readOnly?: boolean } = {}) => renderPage(<FunctionPage name={name} />, { path: "/lambda", readOnly: o.readOnly ?? false, extraRoutes: [{ path: "/lambda/$name", element: <div /> }] })
+const fnPage = (name = "orca-py", o: { readOnly?: boolean } = {}) => renderPage(<FunctionPage name={name} />, { path: "/lambda", readOnly: o.readOnly ?? false, extraRoutes: [{ path: "/lambda/$name", element: <div /> }, { path: "/logs/$group", element: <div /> }] })
 const invokeBtn = () => screen.getByRole("button", { name: /^Invoke/ })
 const setPayload = (v: string) => fireEvent.change(screen.getByRole("textbox", { name: "Invoke payload" }), { target: { value: v } })
 
@@ -100,6 +100,12 @@ describe("function configuration", () => {
     expect(env).toHaveTextContent("STAGE")
     expect(env).toHaveTextContent("debug")
     expect(screen.getByRole("region", { name: "Tags" })).toHaveTextContent("team=core")
+  })
+
+  it("links to the function's CloudWatch log group", async () => {
+    fnPage()
+    const link = await screen.findByRole("link", { name: "View logs" })
+    expect(decodeURIComponent(link.getAttribute("href") ?? "")).toContain("/logs//aws/lambda/orca-py")
   })
 
   it("a missing function shows the AWS error verbatim", async () => {
