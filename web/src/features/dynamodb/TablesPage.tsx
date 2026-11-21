@@ -33,7 +33,7 @@ export function TablesPage() {
         meta: { width: "minmax(200px, 3fr)" },
         cell: ({ row }) => (
           <span className="flex items-center gap-1">
-            <Link to="/dynamodb/$table" params={{ table: row.original.name }} search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="mono truncate text-primary hover:underline">
+            <Link to="/dynamodb/$table" params={{ table: row.original.name }} search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="mono truncate text-link hover:underline">
               {row.original.name}
             </Link>
             <CopyButton value={row.original.name} label="Copy table name" />

@@ -32,6 +32,16 @@ ORCA_TEST_EMULATOR_BIN=/usr/bin/aws-emulator pnpm -C e2e test          # Linux, 
 ORCA_TEST_EMULATOR_BIN=$PWD/e2e/scripts/docker-emulator.sh pnpm -C e2e test   # macOS: uses the aws-emulator Docker image
 ```
 
+## Accessibility
+
+Orca is built to be usable with a keyboard and to meet WCAG 2.2 AA contrast. What is checked, on every release, in a real browser against a real emulator:
+
+- an automated axe-core audit of every screen, dialog and hover/focus state, in light and dark themes (no violations);
+- keyboard-only tests: every control is reachable in a sensible order, there are no keyboard traps, focus is visible, dialogs trap focus and give it back, tables work with the arrow keys and Enter, and each screen has its own title;
+- `prefers-reduced-motion` and your saved or OS theme are respected (no flash of the wrong theme).
+
+What this is not: a conformance claim. Automated checks cover only part of WCAG, no screen reader has been used to test Orca yet, and the layout is designed for windows at least 640 px wide. Reports of barriers are welcome as issues.
+
 ## Trust and privacy
 
 - Binds to `127.0.0.1` only. No flag changes that.

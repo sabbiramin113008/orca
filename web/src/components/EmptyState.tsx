@@ -7,7 +7,10 @@ export function EmptyState({
   description,
   action,
   cli,
+  level = 2,
 }: {
+  /** Heading level of the title: 1 when the empty state is the whole page. */
+  level?: 1 | 2
   title: string
   description?: string
   action?: ReactNode
@@ -15,7 +18,7 @@ export function EmptyState({
 }) {
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-3 px-6 py-12 text-center" data-testid="empty-state">
-      <h2 className="text-base font-medium">{title}</h2>
+      {level === 1 ? <h1 className="text-base font-medium">{title}</h1> : <h2 className="text-base font-medium">{title}</h2>}
       {description && <p className="text-muted-foreground">{description}</p>}
       {action}
       {cli && (

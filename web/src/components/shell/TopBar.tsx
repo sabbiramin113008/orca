@@ -42,7 +42,7 @@ export function TopBar({ onPalette, theme, onTheme }: { onPalette: () => void; t
         <Button variant="outline" size="sm" onClick={() => onTheme(NEXT[theme])} aria-label={`Theme: ${theme}. Click to change.`} title={`Theme: ${theme}`}>
           <Icon />
         </Button>
-        <Button variant="outline" size="sm" onClick={onPalette} aria-label="Open command palette">
+        <Button variant="outline" size="sm" onClick={onPalette} aria-label="Search ⌘K, command palette" aria-keyshortcuts="Control+K Meta+K">
           <Command /> <span className="text-muted-foreground">Search</span>
           <kbd className="mono ml-1 text-[10px] text-muted-foreground">⌘K</kbd>
         </Button>

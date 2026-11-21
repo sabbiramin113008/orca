@@ -103,7 +103,7 @@ function Body({ bucket, objectKey, readOnly, onDelete }: { bucket: string; objec
         )}
         {preview.data?.kind === "image" && <img src={preview.data.dataUrl} alt={objectKey} className="max-h-96 max-w-full rounded border object-contain" />}
         {preview.data?.kind === "json" && <JsonEditor value={preview.data.text} readOnly height="300px" ariaLabel="JSON preview" />}
-        {preview.data?.kind === "text" && <pre className="mono max-h-80 overflow-auto whitespace-pre-wrap break-words rounded border bg-muted/40 p-3 text-xs" aria-label="Text preview">{preview.data.text}</pre>}
+        {preview.data?.kind === "text" && <pre tabIndex={0} className="mono max-h-80 overflow-auto whitespace-pre-wrap break-words rounded border bg-muted/40 p-3 text-xs" aria-label="Text preview">{preview.data.text}</pre>}
       </section>
     </DialogContent>
   )

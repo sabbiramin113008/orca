@@ -10,6 +10,10 @@
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --color-link: var(--link);
+    --color-primary-hover: var(--primary-hover);
+    --color-destructive-solid: var(--destructive-solid);
+    --color-destructive-solid-hover: var(--destructive-solid-hover);
     --color-warning: var(--warning);
     --color-success: var(--success);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -65,7 +69,7 @@
     --secondary: oklch(0.967 0.001 286.375);            /* zinc-100 */
     --secondary-foreground: oklch(0.21 0.006 285.885);  /* zinc-900 */
     --muted: oklch(0.967 0.001 286.375);
-    --muted-foreground: oklch(0.52 0.016 285.938);      /* a touch darker than zinc-500 for AA on zinc-100 */
+    --muted-foreground: oklch(0.50 0.016 285.938);      /* AA (>= 4.5:1) on every surface, including the active sidebar item */
     --accent: oklch(0.967 0.001 286.375);               /* hover surface, not the brand accent */
     --accent-foreground: oklch(0.21 0.006 285.885);
     --destructive: oklch(0.577 0.245 27.325);           /* red-600 */
@@ -74,6 +78,10 @@
     --border: oklch(0.92 0.004 286.32);                 /* zinc-200 */
     --input: oklch(0.64 0.016 286);                     /* field borders: >= 3:1 on white (WCAG 1.4.11) */
     --ring: oklch(0.546 0.245 262.881);
+    --link: oklch(0.488 0.243 264.376);                 /* blue-700: link text, AA on every surface */
+    --primary-hover: oklch(0.488 0.243 264.376);        /* hover goes darker, so white text stays AA (6.8:1) */
+    --destructive-solid: oklch(0.577 0.245 27.325);     /* solid destructive buttons: white on red-600 (4.8:1) */
+    --destructive-solid-hover: oklch(0.505 0.213 27.518);
     --radius: 0.375rem;                                 /* 6px */
     --sidebar: oklch(0.985 0 0);                        /* zinc-50 */
     --sidebar-foreground: oklch(0.21 0.006 285.885);
@@ -103,12 +111,16 @@
     --muted-foreground: oklch(0.705 0.015 286.067);     /* zinc-400 */
     --accent: oklch(0.274 0.006 286.033);
     --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
+    --destructive: oklch(0.74 0.191 22.216);            /* AA on every dark surface, including outline buttons at rest on cards */
     --warning: oklch(0.828 0.189 84.429);               /* amber-400 */
     --success: oklch(0.792 0.209 151.711);              /* green-400 */
     --border: oklch(0.274 0.006 286.033);
     --input: oklch(0.54 0.015 286);                     /* >= 3:1 on both background and card */
     --ring: oklch(0.707 0.165 254.624);                 /* blue-400: visible focus on dark */
+    --link: oklch(0.707 0.165 254.624);                 /* blue-400: link text, AA on dark surfaces */
+    --primary-hover: oklch(0.488 0.243 264.376);
+    --destructive-solid: oklch(0.577 0.245 27.325);     /* red-600 in dark too: the light destructive text colour is too pale for white-on-red */
+    --destructive-solid-hover: oklch(0.505 0.213 27.518);
     --sidebar: oklch(0.21 0.006 285.885);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.546 0.245 262.881);

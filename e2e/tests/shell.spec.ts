@@ -56,6 +56,20 @@ test.describe("shell", () => {
     await expect(app.locator("html")).not.toHaveClass(/dark/)
   })
 
+  test("a saved dark theme is applied before the app loads, so there is no flash of the light theme", async ({ page, orca }) => {
+    await page.goto(orca.url)
+    await page.evaluate(() => localStorage.setItem("orca-theme", "dark"))
+    // Hold the app bundle back: whatever is on screen now is what a user sees while it loads.
+    await page.route("**/assets/index-*.js", async (route) => {
+      await new Promise((r) => setTimeout(r, 1500))
+      await route.continue()
+    })
+    await page.goto(orca.origin + "/s3", { waitUntil: "commit" })
+    await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")), { timeout: 1200 }).toBe(true)
+    await expect(page.locator('nav[aria-label="Services"]')).toHaveCount(0) // the app has not mounted yet
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe("rgb(255, 255, 255)")
+  })
+
   test("the activity drawer opens from the status bar and lists what Orca sent", async ({ app }) => {
     await app.getByRole("button", { name: /Activity/ }).click()
     const drawer = app.locator("section[aria-label=Activity]")

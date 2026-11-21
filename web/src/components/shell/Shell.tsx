@@ -1,5 +1,5 @@
-import { Outlet, useNavigate } from "@tanstack/react-router"
-import { useEffect, useMemo, useState } from "react"
+import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { EmptyState } from "@/components/EmptyState"
 import { ErrorState } from "@/components/ErrorState"
 import { ActivityDrawer } from "@/components/shell/ActivityDrawer"
@@ -14,7 +14,7 @@ import { ActivityContext, useActivityStream } from "@/lib/activity"
 import { ApiError } from "@/lib/api"
 import { useHotkeys } from "@/lib/hotkeys"
 import { InstanceContext, useInstancesQuery, useMetaQuery, useRestartWatcher, type InstanceContextValue } from "@/lib/instance"
-import { SERVICES, type ServiceDef } from "@/lib/services"
+import { SERVICES, serviceFromPath, type ServiceDef } from "@/lib/services"
 import { useTheme } from "@/lib/theme"
 
 export function Shell({ instanceParam }: { instanceParam: number | undefined }) {
@@ -26,6 +26,19 @@ export function Shell({ instanceParam }: { instanceParam: number | undefined }) 
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [activityOpen, setActivityOpen] = useState(false)
+
+  // A single-page app must tell assistive technology that the "page" changed: update the title, and move focus
+  // to the content (WCAG 2.4.2, 2.4.3). Filters and other search-param changes keep the same pathname, so they
+  // never steal focus.
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const firstPath = useRef(true)
+  useEffect(() => {
+    const svc = serviceFromPath(pathname)
+    const resource = svc ? pathname.slice(svc.path.length).split("/").filter(Boolean).map(decodeURIComponent).at(-1) : undefined
+    document.title = [resource, svc?.label, "Orca"].filter(Boolean).join(" · ")
+    if (firstPath.current) firstPath.current = false
+    else document.getElementById("main")?.focus({ preventScroll: true })
+  }, [pathname])
 
   const instances = useMemo(() => instancesQuery.data ?? [], [instancesQuery.data])
   const selected = instances.find((i) => i.port === instanceParam)
@@ -72,6 +85,7 @@ export function Shell({ instanceParam }: { instanceParam: number | undefined }) 
     content =
       e instanceof ApiError && e.status === 401 ? (
         <EmptyState
+          level={1}
           title="This browser session is not signed in to Orca"
           description="Open Orca with the launch URL printed in the terminal when it started. It carries a one-time token that sets the session cookie."
         />

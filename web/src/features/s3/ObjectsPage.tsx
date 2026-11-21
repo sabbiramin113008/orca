@@ -48,8 +48,8 @@ export function ObjectsPage({ bucket, prefix, filter, onPrefixChange, onFilterCh
           const r = row.original
           return (
             <span className="flex min-w-0 items-center gap-2">
-              {r.kind === "folder" ? <Folder className="size-4 shrink-0 text-primary" aria-hidden /> : <File className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-              <span className={`mono truncate ${r.kind === "folder" ? "text-primary" : ""}`}>{r.name}{r.kind === "folder" ? "/" : ""}</span>
+              {r.kind === "folder" ? <Folder className="size-4 shrink-0 text-link" aria-hidden /> : <File className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
+              <span className={`mono truncate ${r.kind === "folder" ? "text-link" : ""}`}>{r.name}{r.kind === "folder" ? "/" : ""}</span>
               <CopyButton value={r.key} label="Copy key" />
             </span>
           )
@@ -103,15 +103,16 @@ export function ObjectsPage({ bucket, prefix, filter, onPrefixChange, onFilterCh
 
   return (
     <div className="relative flex h-full flex-col" {...dropProps}>
+      <h1 className="sr-only">Objects in {bucket}</h1>
       <div className="flex flex-wrap items-center gap-1 border-b px-4 py-3 text-sm">
         <nav aria-label="Folder path" className="flex min-w-0 flex-wrap items-center gap-1">
           <Link to="/s3" search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="text-muted-foreground hover:text-foreground">Buckets</Link>
           <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
-          <button type="button" className={`mono ${prefix ? "text-primary hover:underline" : "font-medium"}`} onClick={() => onPrefixChange("")} aria-current={prefix ? undefined : "page"}>{bucket}</button>
+          <button type="button" className={`mono ${prefix ? "text-link hover:underline" : "font-medium"}`} onClick={() => onPrefixChange("")} aria-current={prefix ? undefined : "page"}>{bucket}</button>
           {folder.map((c, i) => (
             <span key={c.prefix} className="flex items-center gap-1">
               <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
-              <button type="button" className={`mono ${i === folder.length - 1 ? "font-medium" : "text-primary hover:underline"}`} onClick={() => onPrefixChange(c.prefix)} aria-current={i === folder.length - 1 ? "page" : undefined}>{c.label}</button>
+              <button type="button" className={`mono ${i === folder.length - 1 ? "font-medium" : "text-link hover:underline"}`} onClick={() => onPrefixChange(c.prefix)} aria-current={i === folder.length - 1 ? "page" : undefined}>{c.label}</button>
             </span>
           ))}
         </nav>

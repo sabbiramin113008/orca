@@ -53,6 +53,10 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  // Orca opens every dialog from state (there is no <DialogTrigger>), and Radix can only return focus to a
+  // trigger. Without this, closing a dialog drops focus on <body> and a keyboard user loses their place
+  // (WCAG 2.4.3). Remember what had focus when the dialog mounted, and give it back on close.
+  const opener = React.useRef<HTMLElement | null>(typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null))
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -63,6 +67,14 @@ function DialogContent({
           className
         )}
         {...props}
+        onCloseAutoFocus={(event) => {
+          props.onCloseAutoFocus?.(event)
+          if (event.defaultPrevented) return
+          event.preventDefault()
+          const el = opener.current
+          const target = el && el.isConnected && el !== document.body ? el : document.getElementById("main")
+          target?.focus({ preventScroll: true })
+        }}
       >
         {children}
         {showCloseButton && (

@@ -28,7 +28,7 @@ export function BucketsPage() {
               to="/s3/$bucket"
               params={{ bucket: row.original.name }}
               search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })}
-              className="mono truncate text-primary hover:underline"
+              className="mono truncate text-link hover:underline"
             >
               {row.original.name}
             </Link>

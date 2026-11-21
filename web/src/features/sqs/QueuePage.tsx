@@ -63,7 +63,7 @@ export function QueuePage({ queue, filter, onFilterChange, onDeleted }: { queue:
       <div className="flex flex-wrap items-center gap-1 border-b px-4 py-3 text-sm">
         <Link to="/sqs" search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="text-muted-foreground hover:text-foreground">Queues</Link>
         <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
-        <span className="mono font-medium">{queue}</span>
+        <h1 className="mono font-medium">{queue}</h1>
         {url && <CopyButton value={url} label="Copy queue URL" />}
         <div className="ml-auto flex gap-2">
           {!readOnly && url && (

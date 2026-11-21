@@ -28,7 +28,7 @@ export function QueuesPage() {
         meta: { width: "minmax(220px, 3fr)" },
         cell: ({ row }) => (
           <span className="flex items-center gap-1">
-            <Link to="/sqs/$queue" params={{ queue: row.original.name }} search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="mono truncate text-primary hover:underline">
+            <Link to="/sqs/$queue" params={{ queue: row.original.name }} search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="mono truncate text-link hover:underline">
               {row.original.name}
             </Link>
             <CopyButton value={row.original.url} label="Copy queue URL" />

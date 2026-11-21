@@ -239,8 +239,11 @@ export function DataTable<T>({
         )}
         <div className="ml-auto flex items-center gap-2">{toolbar}</div>
       </div>
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto" role="table" aria-label={ariaLabel} aria-rowcount={total + 1}>
-        {showTable && (
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto">
+        {/* role="table" may only contain rows, so the loading, empty and error states sit outside it. */}
+        {showTable ? (
+        <div role="table" aria-label={ariaLabel} aria-rowcount={total + 1}>
+        {(
         <div
           role="row"
           aria-rowindex={1}
@@ -271,6 +274,10 @@ export function DataTable<T>({
         </div>
         )}
         {body}
+        </div>
+        ) : (
+          body
+        )}
       </div>
     </div>
   )

@@ -11,7 +11,7 @@ export function InstanceSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="w-full justify-between" aria-label="Switch emulator instance">
+        <Button variant="outline" className="w-full justify-between" aria-label={`${selected ? `127.0.0.1:${selected.port}` : "No emulator"}, switch emulator instance`}>
           <span className="flex min-w-0 items-center gap-2">
             {selected ? <HealthDot status={selected.status} /> : <HealthDot status="stopped" />}
             <span className="mono truncate">{selected ? `127.0.0.1:${selected.port}` : "No emulator"}</span>

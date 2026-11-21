@@ -87,13 +87,13 @@ function Result({ r }: { r: InvokeResult }) {
               <div className="flex items-baseline gap-2"><span className="mono text-sm font-semibold text-destructive">Function error</span><span className="mono text-xs text-muted-foreground">{r.functionError}</span></div>
               {err.errorType && <div className="mono mt-1 text-sm">{err.errorType}</div>}
               {err.errorMessage && <pre className="mono mt-1 whitespace-pre-wrap break-words text-xs">{err.errorMessage}</pre>}
-              {err.stackTrace && err.stackTrace.length > 0 && <pre aria-label="Stack trace" className="mono mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded border bg-muted/40 p-2 text-xs">{err.stackTrace.join("")}</pre>}
+              {err.stackTrace && err.stackTrace.length > 0 && <pre tabIndex={0} aria-label="Stack trace" className="mono mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded border bg-muted/40 p-2 text-xs">{err.stackTrace.join("")}</pre>}
             </div>
           )}
 
           <section aria-label="Response">
             <div className="mb-1 flex items-center gap-1 text-sm font-medium">{failed ? "Error payload" : "Response"}<CopyButton value={r.payload.text} label="Copy response" /></div>
-            {r.payload.text === "" ? <p className="text-sm text-muted-foreground">The function returned nothing.</p> : <pre className="mono max-h-72 overflow-auto whitespace-pre-wrap break-words rounded border bg-muted/40 p-3 text-xs" aria-label="Response payload">{r.payload.text}</pre>}
+            {r.payload.text === "" ? <p className="text-sm text-muted-foreground">The function returned nothing.</p> : <pre tabIndex={0} className="mono max-h-72 overflow-auto whitespace-pre-wrap break-words rounded border bg-muted/40 p-3 text-xs" aria-label="Response payload">{r.payload.text}</pre>}
           </section>
 
           <section aria-label="Log output">
@@ -103,7 +103,7 @@ function Result({ r }: { r: InvokeResult }) {
               <CopyButton value={r.log} label="Copy log" />
             </div>
             {r.log === "" ? <p className="text-sm text-muted-foreground">No log output was returned.</p> : (
-              <pre className="mono max-h-72 overflow-auto rounded border bg-muted/40 p-3 text-xs" aria-label="Log tail">
+              <pre tabIndex={0} className="mono max-h-72 overflow-auto rounded border bg-muted/40 p-3 text-xs" aria-label="Log tail">
                 {parseLog(r.log).map((l, i) => <div key={i} className={LOG_STYLE[l.kind]} data-kind={l.kind}>{l.text || " "}</div>)}
               </pre>
             )}

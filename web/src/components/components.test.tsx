@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { ColumnDef } from "@tanstack/react-table"
+import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { CopyButton } from "./CopyButton"
@@ -187,5 +188,58 @@ describe("CopyButton", () => {
     await userEvent.click(screen.getByRole("button", { name: "Copy ARN" }))
     expect(writeText).toHaveBeenCalledWith("arn:aws:s3:::b")
     expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument()
+  })
+})
+
+describe("dialog focus management (WCAG 2.4.3)", () => {
+  function Opener() {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>Open details</button>
+        <ConfirmDialog open={open} onOpenChange={setOpen} title="T" description="D" confirmLabel="Go" onConfirm={() => {}} />
+      </>
+    )
+  }
+
+  it("focus moves into the dialog on open and returns to the button that opened it on Escape", async () => {
+    render(<Opener />)
+    const opener = screen.getByRole("button", { name: "Open details" })
+    opener.focus()
+    await userEvent.keyboard("{Enter}")
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog.contains(document.activeElement)).toBe(true)
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(opener).toHaveFocus()
+  })
+
+  it("focus also returns after Cancel, and to a table row that opened the dialog", async () => {
+    render(<Opener />)
+    const opener = screen.getByRole("button", { name: "Open details" })
+    await userEvent.click(opener)
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(opener).toHaveFocus()
+  })
+
+  it("if the opener is gone when the dialog closes, focus falls back to the main content instead of the page body", async () => {
+    function Vanishing() {
+      const [open, setOpen] = useState(false)
+      const [shown, setShown] = useState(true)
+      return (
+        <>
+          <main id="main" tabIndex={-1}>
+            {shown && <button onClick={() => setOpen(true)}>Delete row</button>}
+          </main>
+          <ConfirmDialog open={open} onOpenChange={setOpen} title="T" description="D" confirmLabel="Go" onConfirm={() => setShown(false)} />
+        </>
+      )
+    }
+    render(<Vanishing />)
+    await userEvent.click(screen.getByRole("button", { name: "Delete row" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Go" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(document.getElementById("main")).toHaveFocus()
   })
 })

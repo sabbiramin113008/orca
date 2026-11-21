@@ -23,7 +23,7 @@ const columns: ColumnDef<FunctionConfiguration, unknown>[] = [
     meta: { width: "minmax(200px, 3fr)" },
     cell: ({ row }) => (
       <span className="flex items-center gap-1">
-        <Link to="/lambda/$name" params={{ name: row.original.FunctionName ?? "" }} search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="mono truncate text-primary hover:underline">
+        <Link to="/lambda/$name" params={{ name: row.original.FunctionName ?? "" }} search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="mono truncate text-link hover:underline">
           {row.original.FunctionName}
         </Link>
         <CopyButton value={row.original.FunctionArn ?? ""} label="Copy function ARN" />

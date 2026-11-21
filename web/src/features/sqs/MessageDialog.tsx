@@ -37,7 +37,7 @@ function Body({ message: m, readOnly, alreadyDeleted, onDelete }: { message: Mes
 
       <section aria-label="Body">
         <div className="mb-1 flex items-center gap-1 text-sm font-medium">Body {body.json && <span className="text-xs font-normal text-muted-foreground">(JSON, formatted)</span>}<CopyButton value={m.Body ?? ""} label="Copy body" /></div>
-        <pre className="mono max-h-72 overflow-auto whitespace-pre-wrap break-words rounded border bg-muted/40 p-3 text-xs" aria-label="Message body">{body.text}</pre>
+        <pre tabIndex={0} className="mono max-h-72 overflow-auto whitespace-pre-wrap break-words rounded border bg-muted/40 p-3 text-xs" aria-label="Message body">{body.text}</pre>
       </section>
 
       <section aria-label="Message attributes">

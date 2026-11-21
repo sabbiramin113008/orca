@@ -33,9 +33,9 @@ export function FunctionPage({ name }: { name: string }) {
       <div className="flex flex-wrap items-center gap-1 border-b px-4 py-3 text-sm">
         <Link to="/lambda" search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="text-muted-foreground hover:text-foreground">Functions</Link>
         <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
-        <span className="mono font-medium">{name}</span>
+        <h1 className="mono font-medium">{name}</h1>
         <CopyButton value={name} label="Copy function name" />
-        <Link to="/logs/$group" params={{ group: `/aws/lambda/${name}` }} search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="ml-auto text-xs text-primary hover:underline">View logs</Link>
+        <Link to="/logs/$group" params={{ group: `/aws/lambda/${name}` }} search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="ml-auto text-xs text-link hover:underline">View logs</Link>
         <Button variant="ghost" size="icon-xs" aria-label="Refresh function" onClick={() => void fn.refetch()} disabled={fn.isFetching}><RotateCw className={fn.isFetching ? "animate-spin" : ""} /></Button>
       </div>
 

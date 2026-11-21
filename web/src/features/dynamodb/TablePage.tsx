@@ -109,7 +109,7 @@ export function TablePage({ table, search, onSearchChange, onDeleted }: { table:
       <div className="flex flex-wrap items-center gap-1 border-b px-4 py-3 text-sm">
         <Link to="/dynamodb" search={(prev) => ({ ...(prev.instance !== undefined ? { instance: prev.instance } : {}) })} className="text-muted-foreground hover:text-foreground">Tables</Link>
         <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
-        <span className="mono font-medium">{table}</span>
+        <h1 className="mono font-medium">{table}</h1>
         <CopyButton value={table} label="Copy table name" />
         <div className="ml-auto flex gap-2">
           {!readOnly && <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteTable(true)}><Trash2 /> Delete table</Button>}

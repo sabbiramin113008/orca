@@ -31,13 +31,13 @@ test("Logs: groups, streams, time range, filter patterns, event details, and fol
   // filter patterns run on the emulator
   const pattern = app.getByRole("textbox", { name: "Filter pattern" })
   await pattern.fill("ERROR")
-  await app.getByRole("button", { name: "Search" }).click()
+  await app.getByRole("button", { name: "Search", exact: true }).click()
   await expect(rows).toHaveCount(3)
   await pattern.fill('?WARN "request ok"')
-  await app.getByRole("button", { name: "Search" }).click()
+  await app.getByRole("button", { name: "Search", exact: true }).click()
   await expect(rows).toHaveCount(3)
   await pattern.fill("")
-  await app.getByRole("button", { name: "Search" }).click()
+  await app.getByRole("button", { name: "Search", exact: true }).click()
   await expect(rows).toHaveCount(6)
 
   // one stream, and a time range
