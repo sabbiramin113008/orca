@@ -16,6 +16,22 @@ Requires Node.js 20+, pnpm, and Docker (for the emulator).
 
 This builds Orca, starts AWS Emulator in Docker on `127.0.0.1:9297`, starts Orca and opens your browser. Press Ctrl+C to stop both. Use `./run.sh --no-emulator` if you already run an emulator.
 
+## Tests
+
+```bash
+pnpm -C web test        # unit and component tests (no emulator needed)
+pnpm -C server test     # server tests; set ORCA_TEST_EMULATOR_BIN to include the real-emulator integration tests
+```
+
+The end-to-end suite drives a real browser against a real AWS Emulator: one happy path per service, read-only mode, security checks and an emulator restart.
+
+```bash
+pnpm -C server build                                   # the server package embeds the web build
+pnpm -C e2e install && pnpm -C e2e exec playwright install chromium
+ORCA_TEST_EMULATOR_BIN=/usr/bin/aws-emulator pnpm -C e2e test          # Linux, emulator installed from the .deb
+ORCA_TEST_EMULATOR_BIN=$PWD/e2e/scripts/docker-emulator.sh pnpm -C e2e test   # macOS: uses the aws-emulator Docker image
+```
+
 ## Trust and privacy
 
 - Binds to `127.0.0.1` only. No flag changes that.
