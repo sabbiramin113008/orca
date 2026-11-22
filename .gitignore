@@ -9,3 +9,4 @@ playwright-report/
 /server/LICENSE
 /server/README.md
 *.tgz
+/assets/LICENSE

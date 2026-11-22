@@ -1,0 +1,9 @@
+{
+  "name": "orca-console-media",
+  "version": "0.1.0",
+  "description": "Screenshots and demo video for the orca-console README. Not meant to be installed.",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+ssh://git@github.com/sabbiramin113008/orca.git", "directory": "assets" },
+  "files": ["orca-demo.gif", "orca-demo.webm", "screenshots", "LICENSE"],
+  "scripts": { "prepack": "node -e \"require('fs').copyFileSync('../LICENSE','LICENSE')\"" }
+}

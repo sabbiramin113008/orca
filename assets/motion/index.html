@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orca motion piece</title>
+<!-- Deterministic timeline: seek(t) draws the frame at t seconds. e2e/scripts/render-motion.mjs renders it to frames. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0b1020; }
+  body { position: relative; font-family: -apple-system, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif; color: #fff; }
+  .bg { position: absolute; inset: 0; background:
+      radial-gradient(900px 500px at 20% 10%, rgba(59,130,246,.28), transparent 60%),
+      radial-gradient(800px 520px at 90% 100%, rgba(139,92,246,.22), transparent 60%),
+      linear-gradient(160deg, #0b1020, #101a3a); }
+  .grid { position: absolute; inset: 0; opacity: .5;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 48px 48px; }
+  .abs { position: absolute; opacity: 0; will-change: transform, opacity; }
+  .center { left: 0; width: 1280px; text-align: center; }
+  .big { font-size: 60px; font-weight: 700; letter-spacing: -1.2px; line-height: 1.15; }
+  .dim { color: #94a3b8; }
+  .accent { color: #60a5fa; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  #logo { top: 218px; font-size: 150px; font-weight: 800; letter-spacing: -6px;
+      background: linear-gradient(90deg, #fff, #93c5fd 60%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #tag { top: 400px; font-size: 32px; color: #cbd5e1; }
+  .term { position: absolute; left: 400px; width: 480px; top: 480px; height: 68px; border-radius: 14px; background: #060914; border: 1px solid #243055;
+      display: flex; align-items: center; padding: 0 26px; font-size: 30px; opacity: 0; }
+  .term .p { color: #34d399; margin-right: 14px; }
+  .cur { display: inline-block; width: 14px; height: 32px; background: #60a5fa; margin-left: 3px; vertical-align: -6px; }
+
+  #win { left: 340px; top: 90px; width: 900px; height: 540px; border-radius: 14px; overflow: hidden; background: #fff;
+      box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12); }
+  #bar { height: 34px; background: #e5e7eb; display: flex; align-items: center; padding: 0 14px; gap: 7px; }
+  #bar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  #url { margin-left: 18px; height: 20px; padding: 0 12px; border-radius: 10px; background: #f9fafb; color: #475569; font-size: 12px; line-height: 20px; }
+  #view { position: relative; width: 900px; height: 506px; overflow: hidden; background: #fff; }
+  #view img { position: absolute; left: 0; top: 0; height: auto; opacity: 0; transform-origin: 0 0; }
+
+  #list { left: 56px; top: 140px; width: 272px; }
+  .svc { position: relative; padding: 14px 0 14px 22px; border-left: 3px solid #243055; margin-bottom: 8px; color: #64748b; font-size: 28px; font-weight: 650; }
+  .svc small { display: block; font-size: 16px; font-weight: 400; margin-top: 6px; line-height: 1.35; max-height: 0; opacity: 0; overflow: hidden; color: #cbd5e1; }
+
+  #sechead { top: 92px; font-size: 46px; font-weight: 700; letter-spacing: -.8px; }
+  .chip { width: 520px; height: 150px; border-radius: 18px; background: rgba(15,23,42,.8); border: 1px solid #2a3866; padding: 24px 28px; }
+  .chip b { display: block; font-size: 30px; letter-spacing: -.4px; margin: 6px 0 8px; }
+  .chip span { font-size: 19px; color: #94a3b8; line-height: 1.35; display: block; }
+  .chip em { font-style: normal; font-size: 34px; }
+
+  #cta { top: 235px; font-size: 76px; font-weight: 700; }
+  #cta2 { top: 360px; font-size: 32px; color: #cbd5e1; }
+  #cta3 { top: 430px; font-size: 22px; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+
+<div id="h1" class="abs center big" style="top:285px">Your AWS Emulator is running.</div>
+<div id="h2" class="abs center big" style="top:285px"><span class="dim">…but there’s nothing to</span> <span class="accent">look at.</span></div>
+
+<div id="logo" class="abs center">Orca</div>
+<div id="tag" class="abs center">A local web console for AWS Emulator</div>
+<div id="term" class="term mono"><span class="p">$</span><span id="typed"></span><span class="cur" id="cur"></span></div>
+
+<div id="list" class="abs">
+  <div class="svc" data-d="Buckets, folders, upload, preview, download">S3<small></small></div>
+  <div class="svc" data-d="Scan and query, edit items as JSON">DynamoDB<small></small></div>
+  <div class="svc" data-d="Send, receive, purge, see what’s in flight">SQS<small></small></div>
+  <div class="svc" data-d="Invoke with a payload, read the log tail">Lambda<small></small></div>
+  <div class="svc" data-d="Filter patterns, follow mode, dark theme">CloudWatch Logs<small></small></div>
+</div>
+<div id="win" class="abs">
+  <div id="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><div id="url" class="mono">127.0.0.1:9298</div></div>
+  <div id="view">
+    <img src="../screenshots/s3.png"><img src="../screenshots/dynamodb.png"><img src="../screenshots/sqs.png"><img src="../screenshots/lambda.png"><img src="../screenshots/logs.png"><img src="../screenshots/logs-dark.png">
+  </div>
+</div>
+
+<div id="sechead" class="abs center">Built to be <span class="accent">boring and strict.</span></div>
+<div class="abs chip" style="left:100px;top:210px"><em>🔒</em><b>127.0.0.1 only</b><span>No flag changes that.</span></div>
+<div class="abs chip" style="left:660px;top:210px"><em>📡</em><b>Zero telemetry</b><span>Talks only to your emulators. Nothing else.</span></div>
+<div class="abs chip" style="left:100px;top:402px"><em>🔑</em><b>Keys never reach the browser</b><span>Dummy credentials in the page; Orca re-signs.</span></div>
+<div class="abs chip" style="left:660px;top:402px"><em>📖</em><b>Read-only mode</b><span>Enforced on the server, not just hidden buttons.</span></div>
+
+<div id="cta" class="abs center mono"><span class="accent">npx</span> orca-console</div>
+<div id="cta2" class="abs center">S3 · DynamoDB · SQS · Lambda · CloudWatch Logs</div>
+<div id="cta3" class="abs center">Free · Open source · Apache-2.0 · Not affiliated with AWS</div>
+
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const outC = (x) => 1 - Math.pow(1 - x, 3);
+const inOut = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// show element between [a,b] with fade/rise in over `fi` and out over `fo`
+function show(el, t, a, b, { fi = .45, fo = .4, rise = 26, scale = 1 } = {}) {
+  const i = outC(prog(t, a, a + fi)), o = 1 - inOut(prog(t, b - fo, b));
+  el.style.opacity = Math.min(i, o);
+  const y = (1 - i) * rise - (1 - o) * 14;
+  const s = scale + (1 - scale) * i;
+  el.style.transform = `translateY(${y}px) scale(${s})`;
+}
+const svcs = $$(".svc"), imgs = $$("#view img");
+const SCREENS = [[8.9, 10.9], [10.9, 12.9], [12.9, 14.9], [14.9, 17.4], [17.4, 19.0], [19.0, 20.6]]; // images
+const PAN = [[0, 0], [0, 0], [0, 0], [0, 560], [0, 0], [0, 0]]; // source px scrolled while a screen is shown
+const OWNER = [0, 1, 2, 3, 4, 4]; // which service is highlighted for each image
+const TEXT = "npx orca-console";
+const DURATION = 28.5;
+
+function seek(t) {
+  // 1. hook
+  show($("#h1"), t, .25, 2.4);
+  show($("#h2"), t, 2.5, 4.9);
+  // 2. logo + tagline + typed command
+  show($("#logo"), t, 5.0, 7.9, { fi: .6, scale: .86 });
+  show($("#tag"), t, 5.5, 7.9);
+  const term = $("#term"); show(term, t, 6.0, 7.9);
+  const n = Math.round(TEXT.length * prog(t, 6.3, 7.2));
+  $("#typed").textContent = TEXT.slice(0, n);
+  $("#cur").style.opacity = (Math.floor(t * 2.2) % 2 === 0 || n < TEXT.length) ? 1 : 0;
+
+  // 3. the console
+  const w = $("#win"), list = $("#list");
+  const wi = outC(prog(t, 8.0, 8.8)), wo = 1 - inOut(prog(t, 20.4, 20.9));
+  const wv = Math.min(wi, wo);
+  w.style.opacity = wv; w.style.transform = `translateY(${(1 - wi) * 60 + (1 - wo) * -30}px) scale(${.96 + .04 * wv})`;
+  list.style.opacity = wv; list.style.transform = `translateX(${(1 - wi) * -40 + (1 - wo) * -30}px)`;
+  const active = t < SCREENS[0][0] ? -1 : OWNER[SCREENS.findIndex(([a, b]) => t >= a && t < b) === -1 ? 5 : SCREENS.findIndex(([a, b]) => t >= a && t < b)];
+  svcs.forEach((el, i) => {
+    const on = i === active;
+    el.style.color = on ? "#ffffff" : "#64748b";
+    el.style.borderLeftColor = on ? "#60a5fa" : "#243055";
+    const sm = el.querySelector("small"); sm.textContent = el.dataset.d;
+    sm.style.maxHeight = on ? "60px" : "0px"; sm.style.opacity = on ? 1 : 0;
+  });
+  imgs.forEach((im, i) => {
+    const [a, b] = SCREENS[i];
+    const fin = prog(t, a - (i ? .35 : 0), a + (i ? 0 : .01)), fout = i === imgs.length - 1 ? 0 : prog(t, b - .01, b + .35);
+    im.style.opacity = i === 0 ? clamp(prog(t, 8.5, 8.9)) * (1 - fout) : fin * (1 - fout);
+    const K = 900 / 1120, pan = PAN[i], p = inOut(prog(t, a + .3, b - .2));
+    const y = pan[0] + (pan[1] - pan[0]) * p, z = 1 + .03 * prog(t, a, b);
+    im.style.width = 1360 * K + "px";
+    im.style.transform = `translate(${-240 * K}px, ${-y * K}px) scale(${z})`;
+  });
+
+  // 4. security
+  show($("#sechead"), t, 21.0, 24.4, { fi: .5 });
+  $$(".chip").forEach((c, i) => {
+    const a = 21.4 + i * .3, i2 = back(prog(t, a, a + .55)), o = 1 - inOut(prog(t, 24.0, 24.5));
+    c.style.opacity = Math.min(clamp(i2 * 1.4), o);
+    c.style.transform = `translateY(${(1 - i2) * 40}px) scale(${.92 + .08 * i2})`;
+  });
+
+  // 5. call to action
+  show($("#cta"), t, 24.7, DURATION - .1, { fi: .6, fo: .3, scale: .92 });
+  show($("#cta2"), t, 25.3, DURATION - .1, { fo: .3 });
+  show($("#cta3"), t, 25.7, DURATION - .1, { fo: .3 });
+}
+window.seek = seek; window.DURATION = DURATION;
+seek(0);
+</script>
+</body>
+</html>

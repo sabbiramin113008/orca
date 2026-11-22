@@ -81,5 +81,7 @@ test("README screenshots", async ({ page, stack }) => {
   await page.keyboard.type("dark")
   await page.keyboard.press("Enter")
   await expect(page.locator("html")).toHaveClass(/dark/)
+  await expect(page.locator("[cmdk-input]")).toHaveCount(0)
+  await page.waitForTimeout(400) // let the palette's exit animation and the theme transition finish
   await shot("logs-dark")
 })
