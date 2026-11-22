@@ -12,10 +12,12 @@ Browse S3, DynamoDB, SQS, Lambda and CloudWatch Logs in your local emulator, in 
 </p>
 
 <p align="center">
-  <img alt="Orca demo: S3, DynamoDB, SQS, Lambda and CloudWatch Logs in one local console" src="https://unpkg.com/orca-console-media@0.1.0/orca-demo.gif" width="860">
+  <img alt="Screen recording of Orca: browsing S3, editing a DynamoDB item, sending and receiving an SQS message, invoking a Lambda function and following CloudWatch Logs" src="assets/orca-demo.gif" width="900">
 </p>
 
-<p align="center"><a href="https://unpkg.com/orca-console-media@0.1.0/orca-demo.webm">Watch the 28-second video</a></p>
+<p align="center">
+  <a href="assets/orca-demo.webm">Full-quality video (WebM)</a> · <a href="assets/orca-overview.webm">30-second overview (motion graphic)</a>
+</p>
 
 ```bash
 npx orca-console
@@ -65,16 +67,16 @@ Around all of that: sortable, filterable, virtualised tables that stay fast with
 
 <table>
   <tr>
-    <td width="50%"><img alt="S3 bucket browser" src="https://unpkg.com/orca-console-media@0.1.0/screenshots/s3.png"><br><sub><b>S3</b>: folders, upload, preview</sub></td>
-    <td width="50%"><img alt="DynamoDB items table" src="https://unpkg.com/orca-console-media@0.1.0/screenshots/dynamodb.png"><br><sub><b>DynamoDB</b>: scan, query, edit as JSON</sub></td>
+    <td width="50%"><img alt="S3 bucket browser" src="assets/screenshots/s3.png"><br><sub><b>S3</b>: folders, upload, preview</sub></td>
+    <td width="50%"><img alt="DynamoDB items table" src="assets/screenshots/dynamodb.png"><br><sub><b>DynamoDB</b>: scan, query, edit as JSON</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img alt="SQS queue with received messages" src="https://unpkg.com/orca-console-media@0.1.0/screenshots/sqs.png"><br><sub><b>SQS</b>: send and receive</sub></td>
-    <td width="50%"><img alt="Lambda invocation result with log tail" src="https://unpkg.com/orca-console-media@0.1.0/screenshots/lambda.png"><br><sub><b>Lambda</b>: invoke, response, log tail</sub></td>
+    <td width="50%"><img alt="SQS queue with received messages" src="assets/screenshots/sqs.png"><br><sub><b>SQS</b>: send and receive</sub></td>
+    <td width="50%"><img alt="Lambda invocation result with log tail" src="assets/screenshots/lambda.png"><br><sub><b>Lambda</b>: invoke, response, log tail</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img alt="CloudWatch Logs events" src="https://unpkg.com/orca-console-media@0.1.0/screenshots/logs.png"><br><sub><b>CloudWatch Logs</b>: filter and follow</sub></td>
-    <td width="50%"><img alt="CloudWatch Logs in the dark theme" src="https://unpkg.com/orca-console-media@0.1.0/screenshots/logs-dark.png"><br><sub><b>Dark theme</b>, remembered across visits</sub></td>
+    <td width="50%"><img alt="CloudWatch Logs events" src="assets/screenshots/logs.png"><br><sub><b>CloudWatch Logs</b>: filter and follow</sub></td>
+    <td width="50%"><img alt="CloudWatch Logs in the dark theme" src="assets/screenshots/logs-dark.png"><br><sub><b>Dark theme</b>, remembered across visits</sub></td>
   </tr>
 </table>
 
@@ -176,7 +178,17 @@ ORCA_TEST_EMULATOR_BIN=/usr/bin/aws-emulator pnpm -C e2e test                  #
 ORCA_TEST_EMULATOR_BIN=$PWD/e2e/scripts/docker-emulator.sh pnpm -C e2e test    # macOS, via Docker
 ```
 
-The README animation is an HTML timeline in `assets/motion`, rendered with `e2e/scripts/render-motion.mjs`.
+The README media is generated, not hand-made:
+
+```bash
+# the screen recording: a scripted tour of the real UI against a real emulator
+ORCA_REC_DIR=/tmp/orca-rec ORCA_TEST_EMULATOR_BIN=$PWD/e2e/scripts/docker-emulator.sh pnpm -C e2e exec playwright test tests/recording.spec.ts
+python3 assets/encode-recording.py /tmp/orca-rec --gif assets/orca-demo.gif --webm assets/orca-demo.webm --fps 20 --width 1280 --colors 256 --speed 1.25 --crf 22
+# the motion-graphic overview: an HTML timeline in assets/motion
+node e2e/scripts/render-motion.mjs /tmp/orca-motion 24
+```
+
+The images on the npm page are served from the small `orca-console-media` package, so they load whether or not this repository is public.
 
 ## Name
 
@@ -184,4 +196,4 @@ The product is **Orca**. On npm the package and command are `orca-console`, beca
 
 ## License
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). The full text is in the `LICENSE` file..
