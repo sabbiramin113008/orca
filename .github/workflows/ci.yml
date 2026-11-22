@@ -1,8 +1,8 @@
 name: CI
+# Manual only (Actions tab > CI > Run workflow): CI minutes cost money, so releases are checked by release.yml
+# and everything else is run locally.
 on:
-  push:
-    branches: [moxt]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

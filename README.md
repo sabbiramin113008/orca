@@ -8,7 +8,7 @@ Orca is a free, open-source web console for [AWS Emulator](https://docs.aws.amaz
 
 ## Quick start
 
-Requires Node.js 20 or newer and a running AWS Emulator (see AWS's [guide](https://docs.aws.amazon.com/emulator/latest/userguide/)).
+Tested on macOS and Linux; Windows has not been verified yet. Requires Node.js 20 or newer and a running AWS Emulator (see AWS's [guide](https://docs.aws.amazon.com/emulator/latest/userguide/)).
 
 ```bash
 npx orca-console

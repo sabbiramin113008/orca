@@ -12,13 +12,9 @@ permissions:
   contents: read
 
 jobs:
-  # Everything CI checks, plus: the packed tarball must install and start on every OS via `npx orca-console`.
+  # Linux only, to keep minutes low. macOS is checked locally before tagging; Windows is not verified yet.
   verify:
-    strategy:
-      fail-fast: true
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
