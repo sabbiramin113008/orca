@@ -10,7 +10,7 @@ import { expect, nav, test } from "../support/fixtures"
 import { zip } from "../support/zip"
 
 // Regenerates the README screenshots: ORCA_SCREENSHOTS=1 pnpm exec playwright test tests/screenshots.spec.ts
-const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "docs", "screenshots")
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "assets", "screenshots")
 test.skip(!process.env["ORCA_SCREENSHOTS"], "only when regenerating the README screenshots")
 
 test("README screenshots", async ({ page, stack }) => {

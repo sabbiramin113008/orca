@@ -4,7 +4,7 @@ Orca is a free, open-source web console for [AWS Emulator](https://docs.aws.amaz
 
 > Not affiliated with or endorsed by Amazon Web Services. "AWS" and "AWS Emulator" are trademarks of Amazon.
 
-![S3 bucket browser](https://raw.githubusercontent.com/sabbiramin113008/orca/main/docs/screenshots/s3.png)
+![Orca demo: S3, DynamoDB, SQS, Lambda and CloudWatch Logs in one local console](assets/orca-demo.gif)
 
 ## Quick start
 
@@ -37,9 +37,9 @@ No emulator yet? From a checkout, `./run.sh` builds Orca, starts the emulator in
 
 Every list is searchable and sortable, screens show a "same thing with the AWS CLI" snippet for the call they make, and AWS errors are shown exactly as AWS sent them. Press `?` for keyboard shortcuts and `Ctrl/Cmd+K` for the command palette.
 
-![DynamoDB items](https://raw.githubusercontent.com/sabbiramin113008/orca/main/docs/screenshots/dynamodb.png)
-![Lambda invoke](https://raw.githubusercontent.com/sabbiramin113008/orca/main/docs/screenshots/lambda.png)
-![CloudWatch Logs, dark theme](https://raw.githubusercontent.com/sabbiramin113008/orca/main/docs/screenshots/logs-dark.png)
+![DynamoDB items](assets/screenshots/dynamodb.png)
+![Lambda invoke](assets/screenshots/lambda.png)
+![CloudWatch Logs, dark theme](assets/screenshots/logs-dark.png)
 
 Not in v1: creating Lambda functions, IAM, and services other than the five above.
 
