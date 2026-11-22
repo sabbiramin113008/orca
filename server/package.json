@@ -3,7 +3,6 @@
   "version": "0.0.0",
   "description": "Orca: a local web console for AWS Emulator. Not affiliated with or endorsed by Amazon Web Services.",
   "license": "Apache-2.0",
-  "private": true,
   "type": "module",
   "repository": {
     "type": "git",
@@ -22,7 +21,9 @@
     "orca-console": "dist/main.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "README.md"
   ],
   "engines": {
     "node": ">=20"
@@ -33,7 +34,9 @@
     "lint": "oxlint && tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "pnpm build && node --test test/*.test.mjs && node scripts/smoke.mjs",
-    "build:server": "tsc"
+    "build:server": "tsc",
+    "prepack": "node scripts/prepack.mjs",
+    "verify:package": "node scripts/verify-package.mjs"
   },
   "dependencies": {
     "@smithy/hash-node": "^4.5.2",
@@ -48,5 +51,13 @@
     "@types/node": "^20.14.0",
     "oxlint": "^1.94.0",
     "typescript": "^5.6.0"
-  }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "bugs": {
+    "url": "https://github.com/sabbiramin113008/orca/issues"
+  },
+  "homepage": "https://github.com/sabbiramin113008/orca#readme"
 }

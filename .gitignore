@@ -6,3 +6,6 @@ dist/
 
 test-results/
 playwright-report/
+/server/LICENSE
+/server/README.md
+*.tgz
