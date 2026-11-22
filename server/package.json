@@ -1,6 +1,6 @@
 {
   "name": "orca-console",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Orca: a local web console for AWS Emulator. Not affiliated with or endorsed by Amazon Web Services.",
   "license": "Apache-2.0",
   "type": "module",
