@@ -142,7 +142,8 @@ test.describe("keyboard-only use", () => {
     }
     await app.keyboard.press("Escape")
     await expect(dialog).toHaveCount(0)
-    expect(await focusedName(app), "focus returns to the button that opened the dialog").toBe("Create bucket")
+    // Radix hands focus back one task after the dialog unmounts, so wait for it rather than sampling at once.
+    await expect.poll(() => focusedName(app), { message: "focus returns to the button that opened the dialog" }).toBe("Create bucket")
   })
 
   test("the command palette is fully keyboard driven: arrows choose, Enter runs, Escape returns focus", async ({ app }) => {
@@ -157,7 +158,7 @@ test.describe("keyboard-only use", () => {
     await app.keyboard.press("ControlOrMeta+K")
     await app.keyboard.press("Escape")
     await expect(app.locator("[cmdk-input]")).toHaveCount(0)
-    expect(await focusedName(app), "focus is not lost to the page body").not.toBe("(body)")
+    await expect.poll(() => focusedName(app), { message: "focus is not lost to the page body" }).not.toBe("(body)")
   })
 
   test("tables: `/` focuses the filter, arrows move between rows, Enter opens a row, Escape returns to it", async ({ app, stack, id }) => {
