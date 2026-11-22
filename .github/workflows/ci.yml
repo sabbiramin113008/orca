@@ -78,6 +78,10 @@ jobs:
         working-directory: server
       - run: pnpm audit --prod
         working-directory: server
+      # T-481: the built server must start and serve with no network interface at all.
+      - name: Offline run (docker --network none)
+        if: matrix.node == 22
+        run: e2e/scripts/offline.sh
 
   # Drives the proxy against a real AWS Emulator (Linux .deb), including a restart mid-test (T-205).
   integration:

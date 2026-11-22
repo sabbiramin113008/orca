@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const SERVER_MAIN = path.join(ROOT, "server", "dist", "main.js")
+export const NET_GUARD = path.join(path.dirname(fileURLToPath(import.meta.url)), "net-guard.cjs")
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -44,6 +45,24 @@ export interface OrcaInstance {
   url: string
   origin: string
   proc: ChildProcess
+  /** JSON-lines log written by the network guard, when the instance was started with `guard: true`. */
+  netLog?: string
+}
+
+export interface NetEvent {
+  kind: "connect" | "dns" | "udp" | "spawn" | "violation"
+  host?: string
+  port?: number
+  unix?: string
+  name?: string
+  address?: string | null
+  cmd?: string
+  what?: string
+}
+
+export function readNetLog(file: string): NetEvent[] {
+  if (!existsSync(file)) return []
+  return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as NetEvent)
 }
 
 export interface Credentials {
@@ -106,9 +125,11 @@ export class Stack {
   }
 
   /** Start another Orca. `dir` defaults to this stack's emulator folder. */
-  async orca(opts: { readOnly?: boolean; dir?: string } = {}): Promise<OrcaInstance> {
+  async orca(opts: { readOnly?: boolean; dir?: string; guard?: boolean } = {}): Promise<OrcaInstance> {
+    const netLog = opts.guard ? path.join(this.home, `net-${this.orcas.length}.jsonl`) : undefined
     const args = [SERVER_MAIN, "--port", "0", "--no-open", "--emulator-dir", opts.dir ?? this.dir, ...(opts.readOnly ? ["--read-only"] : [])]
-    const proc = spawn("node", args, { stdio: ["ignore", "pipe", "ignore"] })
+    const env = netLog ? { ...process.env, NODE_OPTIONS: `--require=${NET_GUARD}`, ORCA_NET_LOG: netLog } : process.env
+    const proc = spawn("node", args, { env, stdio: ["ignore", "pipe", "ignore"] })
     const url = await new Promise<string>((resolve, reject) => {
       let out = ""
       proc.stdout!.on("data", (d: Buffer) => {
@@ -118,7 +139,7 @@ export class Stack {
       })
       proc.once("exit", (code) => reject(new Error(`orca exited early (${code})`)))
     })
-    const inst = { url, origin: new URL(url).origin, proc }
+    const inst: OrcaInstance = { url, origin: new URL(url).origin, proc, ...(netLog ? { netLog } : {}) }
     this.orcas.push(inst)
     return inst
   }
