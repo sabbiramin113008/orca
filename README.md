@@ -16,7 +16,7 @@ Browse S3, DynamoDB, SQS, Lambda and CloudWatch Logs in your local emulator, in 
 </p>
 
 <p align="center">
-  <a href="assets/orca-demo.webm">Full-quality video (WebM)</a> · <a href="assets/orca-overview.webm">30-second overview (motion graphic)</a>
+  <a href="https://orca.sabbiramin.dev"><strong>orca.sabbiramin.dev</strong></a> · <a href="assets/orca-demo.webm">Full-quality video (WebM)</a> · <a href="assets/orca-overview.webm">30-second overview (motion graphic)</a>
 </p>
 
 ```bash
@@ -188,11 +188,7 @@ python3 assets/encode-recording.py /tmp/orca-rec --gif assets/orca-demo.gif --we
 node e2e/scripts/render-motion.mjs /tmp/orca-motion 24
 ```
 
-The images on the npm page are served from the small `orca-console-media` package, so they load whether or not this repository is public.
-
-## Name
-
-The product is **Orca**. On npm the package and command are `orca-console`, because `orca` was already taken.
+The images on the npm page are served from the small `orca-console-media` package.
 
 ## License
 
