@@ -25,6 +25,8 @@ npx orca-console
 
 That's the whole setup. Orca finds the emulators you have running, prints a one-time link, and opens your browser.
 
+> **Early version.** Orca is still being built, so things can change between releases. It only talks to AWS Emulator on your own machine, never to your AWS account. To look around without changing anything, start it with `--read-only`.
+
 > Not affiliated with or endorsed by Amazon Web Services. "AWS" and "AWS Emulator" are trademarks of Amazon.
 
 ---
