@@ -89,7 +89,7 @@ export function QueuePage({ queue, filter, onFilterChange, onDeleted }: { queue:
             {attrs.isLoading && <Skeleton className="h-24 w-full" />}
             {attrs.error && <ErrorState compact error={attrs.error} onRetry={() => void attrs.refetch()} />}
             {a && (
-              <dl className="grid grid-cols-[14rem_1fr] gap-x-4 gap-y-1 text-sm">
+              <dl className="grid grid-cols-[minmax(14rem,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
                 <dt className="text-muted-foreground">QueueUrl</dt>
                 <dd className="mono flex items-center gap-1 break-all text-xs">{url}<CopyButton value={url} label="Copy queue URL" /></dd>
                 {attrRows.map(([k, v]) => (

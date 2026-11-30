@@ -14,7 +14,7 @@ import { useAws } from "@/lib/queries"
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="min-w-0 break-words text-muted-foreground">{label}</dt>
       <dd className="mono flex min-w-0 items-center gap-1 break-all text-xs leading-5">{children}</dd>
     </>
   )

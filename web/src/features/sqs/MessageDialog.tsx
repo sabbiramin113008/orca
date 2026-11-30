@@ -8,7 +8,7 @@ import { prettyBody } from "@/features/sqs/util"
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="min-w-0 break-words text-muted-foreground">{label}</dt>
       <dd className="mono min-w-0 break-all text-xs leading-5">{children}</dd>
     </>
   )
