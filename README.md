@@ -53,6 +53,8 @@ npx orca-console
 
 Orca looks in `~/.aws/emulator` for running emulators (each one writes its address and keys there), so there is nothing to configure. Run several emulators and pick one from the switcher in the top left. Restart one, and Orca notices and picks up the new keys.
 
+SQS queues and DynamoDB tables belong to one region each, so the top bar has a region selector. It starts on the region in the emulator's config, and the choice is kept in the URL.
+
 Tested on macOS and Linux. Windows has not been verified yet.
 
 ## What you can do
