@@ -17,6 +17,8 @@ export function useMetaQuery() {
 export interface InstanceContextValue {
   instances: Instance[]
   selected: Instance | undefined
+  /** The region in use: the `region` URL parameter, else the instance's configured region. */
+  region: string
   isLoading: boolean
   error: unknown
   refetch: () => void

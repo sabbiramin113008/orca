@@ -5,6 +5,18 @@ import { S3Client } from "@aws-sdk/client-s3"
 import { SQSClient } from "@aws-sdk/client-sqs"
 
 export const REGION = "us-east-1"
+
+/** Commercial AWS regions offered in the selector. The emulator has no "list regions" call. */
+export const REGIONS = [
+  "us-east-1", "us-east-2", "us-west-1", "us-west-2",
+  "ca-central-1", "sa-east-1",
+  "eu-west-1", "eu-west-2", "eu-west-3", "eu-central-1", "eu-north-1", "eu-south-1",
+  "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-east-1",
+  "me-south-1", "af-south-1",
+] as const
+
+/** Shape of a region name, e.g. `eu-west-1`. Anything else is not accepted from the URL. */
+export const REGION_PATTERN = /^[a-z]{2,}(?:-[a-z]+)+-\d$/
 export const ACCOUNT_ID = "000000000000"
 export const INSTANCE_HEADER = "x-console-instance"
 
@@ -19,6 +31,8 @@ export interface Clients {
 export interface ClientOptions {
   /** Defaults to `<this origin>/aws` (the Orca proxy). */
   endpoint?: string
+  /** Defaults to `us-east-1`. */
+  region?: string
   /** For tests. */
   requestHandler?: S3Client["config"]["requestHandler"]
 }
@@ -38,7 +52,7 @@ interface WithStack {
  */
 export function createClients(port: number, opts: ClientOptions = {}): Clients {
   const common = {
-    region: REGION,
+    region: opts.region ?? REGION,
     endpoint: opts.endpoint ?? `${window.location.origin}/aws`,
     credentials: { accessKeyId: "console", secretAccessKey: "console" },
     maxAttempts: 2,
@@ -72,14 +86,22 @@ export function createClients(port: number, opts: ClientOptions = {}): Clients {
   }
 }
 
-const cache = new Map<number, Clients>()
+const cache = new Map<string, Clients>()
 
-/** One set of clients per emulator port. */
-export function getClients(port: number): Clients {
-  let c = cache.get(port)
+/** One set of clients per emulator port and region. */
+export function getClients(port: number, region: string = REGION): Clients {
+  const k = `${port}/${region}`
+  let c = cache.get(k)
   if (!c) {
-    c = createClients(port)
-    cache.set(port, c)
+    c = createClients(port, { region })
+    cache.set(k, c)
   }
   return c
+}
+
+/** The regions to offer: the standard list, plus the current one and the instance default if they are not in it. */
+export function regionChoices(current: string, fallback: string | undefined): string[] {
+  const list: string[] = [...REGIONS]
+  for (const r of [fallback, current]) if (r && !list.includes(r)) list.unshift(r)
+  return list
 }

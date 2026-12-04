@@ -12,12 +12,13 @@ import { TopBar } from "@/components/shell/TopBar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ActivityContext, useActivityStream } from "@/lib/activity"
 import { ApiError } from "@/lib/api"
+import { REGION } from "@/lib/aws"
 import { useHotkeys } from "@/lib/hotkeys"
 import { InstanceContext, useInstancesQuery, useMetaQuery, useRestartWatcher, type InstanceContextValue } from "@/lib/instance"
 import { SERVICES, serviceFromPath, type ServiceDef } from "@/lib/services"
 import { useTheme } from "@/lib/theme"
 
-export function Shell({ instanceParam }: { instanceParam: number | undefined }) {
+export function Shell({ instanceParam, regionParam }: { instanceParam: number | undefined; regionParam?: string | undefined }) {
   const navigate = useNavigate()
   const instancesQuery = useInstancesQuery()
   const metaQuery = useMetaQuery()
@@ -48,7 +49,7 @@ export function Shell({ instanceParam }: { instanceParam: number | undefined }) 
   useEffect(() => {
     if (selected || instances.length === 0) return
     const pick = instances.find((i) => i.status === "running") ?? instances[0]!
-    void navigate({ to: ".", search: (prev) => ({ ...prev, instance: pick.port }), replace: true })
+    void navigate({ to: ".", search: (prev) => ({ ...prev, instance: pick.port, region: undefined }), replace: true })
   }, [selected, instances, navigate])
 
   const go = (s: ServiceDef) => void navigate({ to: s.path, search: (prev) => prev })
@@ -65,6 +66,7 @@ export function Shell({ instanceParam }: { instanceParam: number | undefined }) 
   const ctx: InstanceContextValue = {
     instances,
     selected,
+    region: regionParam ?? selected?.region ?? REGION,
     isLoading: instancesQuery.isLoading,
     error: instancesQuery.error,
     refetch: () => void instancesQuery.refetch(),
@@ -120,7 +122,7 @@ export function Shell({ instanceParam }: { instanceParam: number | undefined }) 
           onOpenChange={setPaletteOpen}
           instances={instances}
           onGo={go}
-          onSelectInstance={(port) => void navigate({ to: ".", search: (prev) => ({ ...prev, instance: port }) })}
+          onSelectInstance={(port) => void navigate({ to: ".", search: (prev) => ({ ...prev, instance: port, region: undefined }) })}
           onToggleActivity={() => setActivityOpen((o) => !o)}
           onTheme={setPreference}
           onShortcuts={() => setHelpOpen(true)}

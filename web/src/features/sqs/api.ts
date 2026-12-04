@@ -18,9 +18,9 @@ import { awsKey, useAws } from "@/lib/queries"
 
 /** All queues with their message counts. Counts are fetched on demand (Refresh), not polled, so the activity log stays readable. */
 export function useQueues() {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useQuery({
-    queryKey: awsKey(port, "sqs", "queues"),
+    queryKey: awsKey(port, region, "sqs", "queues"),
     queryFn: async ({ signal }): Promise<QueueRow[]> => {
       const urls: string[] = []
       let token: string | undefined
@@ -42,55 +42,55 @@ export function useQueues() {
 }
 
 export function useQueueUrl(name: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useQuery({
-    queryKey: awsKey(port, "sqs", "queue", name, "url"),
+    queryKey: awsKey(port, region, "sqs", "queue", name, "url"),
     queryFn: async ({ signal }) => (await clients.sqs.send(new GetQueueUrlCommand({ QueueName: name }), { abortSignal: signal })).QueueUrl!,
   })
 }
 
 export function useQueueAttributes(url: string | undefined) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useQuery({
     enabled: url !== undefined,
-    queryKey: awsKey(port, "sqs", "queue", url, "attributes"),
+    queryKey: awsKey(port, region, "sqs", "queue", url, "attributes"),
     queryFn: async ({ signal }) => (await clients.sqs.send(new GetQueueAttributesCommand({ QueueUrl: url!, AttributeNames: ["All"] }), { abortSignal: signal })).Attributes ?? {},
   })
 }
 
 export function useCreateQueue() {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (q: NewQueue) => clients.sqs.send(new CreateQueueCommand(buildCreateQueue(q))),
-    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, "sqs", "queues") }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "sqs", "queues") }),
   })
 }
 
 export function useDeleteQueue() {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (url: string) => clients.sqs.send(new DeleteQueueCommand({ QueueUrl: url })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, "sqs", "queues") }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "sqs", "queues") }),
   })
 }
 
 export function usePurgeQueue() {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (url: string) => clients.sqs.send(new PurgeQueueCommand({ QueueUrl: url })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, "sqs", "queue") }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "sqs", "queue") }),
   })
 }
 
 export function useSendMessage(url: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (form: SendForm) => clients.sqs.send(new SendMessageCommand(buildSend(url, form))),
-    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, "sqs", "queue", url, "attributes") }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "sqs", "queue", url, "attributes") }),
   })
 }
 
@@ -107,7 +107,7 @@ export interface Received {
  * background query.
  */
 export function useReceive(url: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ form, deleteAfter }: { form: ReceiveForm; deleteAfter: boolean }): Promise<Received> => {
@@ -131,15 +131,15 @@ export function useReceive(url: string) {
       }
       return { messages, at: new Date(), deleted: deleteAfter && messages.length > 0 }
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: awsKey(port, "sqs", "queue", url, "attributes") }),
+    onSettled: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "sqs", "queue", url, "attributes") }),
   })
 }
 
 export function useDeleteMessage(url: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (receiptHandle: string) => clients.sqs.send(new DeleteMessageCommand({ QueueUrl: url, ReceiptHandle: receiptHandle })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, "sqs", "queue", url, "attributes") }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "sqs", "queue", url, "attributes") }),
   })
 }

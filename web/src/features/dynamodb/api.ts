@@ -48,9 +48,9 @@ function toRow(name: string, t: TableDescription | undefined, describeError?: un
 
 /** All tables with their status and keys. Polls while any table is still being created or deleted. */
 export function useTables() {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useQuery({
-    queryKey: awsKey(port, "dynamodb", "tables"),
+    queryKey: awsKey(port, region, "dynamodb", "tables"),
     queryFn: async ({ signal }): Promise<TableRow[]> => {
       const names: string[] = []
       let start: string | undefined
@@ -73,29 +73,29 @@ export function useTables() {
 }
 
 export function useTable(name: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useQuery({
-    queryKey: awsKey(port, "dynamodb", "table", name),
+    queryKey: awsKey(port, region, "dynamodb", "table", name),
     queryFn: async ({ signal }) => (await clients.dynamodb.send(new DescribeTableCommand({ TableName: name }), { abortSignal: signal })).Table!,
     refetchInterval: (q) => (settled(q.state.data?.TableStatus) ? false : 2000),
   })
 }
 
 export function useCreateTable() {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (t: NewTable) => clients.dynamodb.send(new CreateTableCommand(buildCreateTable(t))),
-    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, "dynamodb", "tables") }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "dynamodb", "tables") }),
   })
 }
 
 export function useDeleteTable() {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (name: string) => clients.dynamodb.send(new DeleteTableCommand({ TableName: name })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, "dynamodb", "tables") }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "dynamodb", "tables") }),
   })
 }
 
@@ -107,10 +107,10 @@ export type ItemsMode = { kind: "scan" } | { kind: "query"; input: Omit<QueryCom
 
 /** Scan or query a table a page at a time (§5.3). Disabled until the table is ACTIVE. */
 export function useItems(table: string, mode: ItemsMode, enabled: boolean) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useInfiniteQuery({
     enabled,
-    queryKey: awsKey(port, "dynamodb", "items", table, mode),
+    queryKey: awsKey(port, region, "dynamodb", "items", table, mode),
     initialPageParam: undefined as Record<string, AttributeValue> | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const out =
@@ -124,16 +124,16 @@ export function useItems(table: string, mode: ItemsMode, enabled: boolean) {
 }
 
 export function usePutItem(table: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (item: Item) => clients.dynamodb.send(new PutItemCommand({ TableName: table, Item: item })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, "dynamodb", "items", table) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "dynamodb", "items", table) }),
   })
 }
 
 export function useDeleteItems(table: string, keys: TableKeys) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (items: Item[]) => {
@@ -151,6 +151,6 @@ export function useDeleteItems(table: string, keys: TableKeys) {
         if (left > 0) throw Object.assign(new Error(`${left} item${left === 1 ? " was" : "s were"} not deleted (the emulator returned them as unprocessed). Try again.`), { name: "UnprocessedItems", $metadata: {} })
       }
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: awsKey(port, "dynamodb", "items", table) }),
+    onSettled: () => qc.invalidateQueries({ queryKey: awsKey(port, region, "dynamodb", "items", table) }),
   })
 }

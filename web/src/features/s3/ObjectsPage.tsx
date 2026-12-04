@@ -25,7 +25,7 @@ export interface ObjectsPageProps {
 
 /** Objects in one bucket, browsed by prefix as folders (§5.2). Folder and filter live in the URL. */
 export function ObjectsPage({ bucket, prefix, filter, onPrefixChange, onFilterChange }: ObjectsPageProps) {
-  const { port, readOnly } = useAws()
+  const { port, region, readOnly } = useAws()
   const objects = useObjects(bucket, prefix)
   const del = useDeleteObjects(bucket, prefix)
   const { mutate: downloadObject } = useDownload() // `mutate` is stable; the mutation object is not, and unstable column definitions remount the whole table
@@ -98,8 +98,8 @@ export function ObjectsPage({ bucket, prefix, filter, onPrefixChange, onFilterCh
   const folder = crumbs(prefix)
   const deleteCli = (keys: string[]) =>
     keys.length === 1
-      ? toCliCommand({ service: "s3", operation: "DeleteObject", params: { Bucket: bucket, Key: keys[0] }, port })
-      : toCliCommand({ service: "s3", operation: "DeleteObjects", params: { Bucket: bucket, Delete: { Objects: keys.map((Key) => ({ Key })) } }, port })
+      ? toCliCommand({ service: "s3", operation: "DeleteObject", params: { Bucket: bucket, Key: keys[0] }, port, region })
+      : toCliCommand({ service: "s3", operation: "DeleteObjects", params: { Bucket: bucket, Delete: { Objects: keys.map((Key) => ({ Key })) } }, port, region })
 
   return (
     <div className="relative flex h-full flex-col" {...dropProps}>
@@ -139,7 +139,7 @@ export function ObjectsPage({ bucket, prefix, filter, onPrefixChange, onFilterCh
             title: prefix ? "This folder is empty" : "This bucket is empty",
             description: readOnly ? "Orca is in read-only mode, so nothing can be uploaded here." : "Upload files, or drag them onto this page.",
             ...(readOnly ? {} : { action: <Button onClick={() => picker.current?.click()}><Upload /> Upload files</Button> }),
-            cli: toCliCommand({ service: "s3", operation: "PutObject", params: { Bucket: bucket, Key: `${prefix}FILE_NAME`, Body: "./FILE_NAME" }, port }),
+            cli: toCliCommand({ service: "s3", operation: "PutObject", params: { Bucket: bucket, Key: `${prefix}FILE_NAME`, Body: "./FILE_NAME" }, port, region }),
           }}
           toolbar={
             <>

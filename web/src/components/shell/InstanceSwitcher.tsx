@@ -23,7 +23,7 @@ export function InstanceSwitcher() {
         <DropdownMenuLabel>Emulator instances</DropdownMenuLabel>
         {instances.length === 0 && <div className="px-2 py-1.5 text-muted-foreground">None found</div>}
         {instances.map((i) => (
-          <DropdownMenuItem key={i.port} onSelect={() => void navigate({ to: ".", search: (prev) => ({ ...prev, instance: i.port }) })}>
+          <DropdownMenuItem key={i.port} onSelect={() => void navigate({ to: ".", search: (prev) => ({ ...prev, instance: i.port, region: undefined }) })}>
             <HealthDot status={i.status} />
             <span className="mono">:{i.port}</span>
             <span className="ml-auto text-xs text-muted-foreground">{i.status}</span>

@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button"
 import { toCliCommand } from "@/lib/cli"
 import { useAws } from "@/lib/queries"
 import { useBuckets, type BucketRow } from "@/features/s3/api"
+import { bucketLocation } from "@/features/s3/validate"
 import { CreateBucketDialog, DeleteBucketDialog } from "@/features/s3/BucketDialogs"
 
 export function BucketsPage() {
-  const { port, readOnly } = useAws()
+  const { port, region, readOnly } = useAws()
   const buckets = useBuckets()
   const [createOpen, setCreateOpen] = useState(false)
   const [deleting, setDeleting] = useState<string | null>(null)
@@ -72,7 +73,7 @@ export function BucketsPage() {
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b px-4 py-3">
         <h1 className="text-base font-medium">S3 buckets</h1>
-        <span className="text-xs text-muted-foreground">us-east-1</span>
+        <span className="text-xs text-muted-foreground">{region}</span>
       </div>
       <div className="min-h-0 flex-1">
         <DataTable
@@ -88,7 +89,7 @@ export function BucketsPage() {
             title: "No buckets yet",
             description: readOnly ? "Orca is in read-only mode, so buckets cannot be created here." : "Create a bucket to start storing objects.",
             ...(readOnly ? {} : { action: <Button onClick={() => setCreateOpen(true)}><Plus /> Create bucket</Button> }),
-            cli: toCliCommand({ service: "s3", operation: "CreateBucket", params: { Bucket: "BUCKET_NAME" }, port }),
+            cli: toCliCommand({ service: "s3", operation: "CreateBucket", params: { Bucket: "BUCKET_NAME", ...bucketLocation(region) }, port, region }),
           }}
           toolbar={
             <>

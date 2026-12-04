@@ -22,7 +22,7 @@ export function SendMessageDialog({ open, queueUrl, fifo, contentBasedDedup, onC
 }
 
 function Body({ queueUrl, fifo, contentBasedDedup, onClose, onSent }: { queueUrl: string; fifo: boolean; contentBasedDedup: boolean; onClose: () => void; onSent?: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const send = useSendMessage(queueUrl)
   const [form, setForm] = useState<SendForm>({ body: "", attrs: [], fifo, contentBasedDedup, groupId: "", dedupId: "", delay: "" })
   const problem = sendProblem(form)
@@ -34,6 +34,7 @@ function Body({ queueUrl, fifo, contentBasedDedup, onClose, onSent }: { queueUrl
     service: "sqs",
     operation: "SendMessage",
     port,
+    region,
     params: {
       QueueUrl: input.QueueUrl,
       MessageBody: input.MessageBody,

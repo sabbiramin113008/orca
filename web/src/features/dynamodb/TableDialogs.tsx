@@ -38,7 +38,7 @@ export function CreateTableDialog({ open, onOpenChange }: { open: boolean; onOpe
 }
 
 function CreateBody({ onClose }: { onClose: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const create = useCreateTable()
   const [name, setName] = useState("")
   const [pk, setPk] = useState("")
@@ -53,6 +53,7 @@ function CreateBody({ onClose }: { onClose: () => void }) {
     service: "dynamodb",
     operation: "CreateTable",
     port,
+    region,
     params: buildCreateTable({ name: name || "TABLE_NAME", pk: { name: pk || "PK", type: pkType }, ...(withSort ? { sk: { name: sk || "SK", type: skType } } : {}) }) as unknown as Record<string, unknown>,
   })
 
@@ -92,7 +93,7 @@ function CreateBody({ onClose }: { onClose: () => void }) {
 
 /** Deleting a table needs its name typed (§5.7). */
 export function DeleteTableDialog({ table, onClose, onDeleted }: { table: string | null; onClose: () => void; onDeleted?: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const del = useDeleteTable()
   if (table === null) return null
   return (
@@ -104,7 +105,7 @@ export function DeleteTableDialog({ table, onClose, onDeleted }: { table: string
       confirmLabel="Delete table"
       destructive
       confirmText={table}
-      cli={toCliCommand({ service: "dynamodb", operation: "DeleteTable", params: { TableName: table }, port })}
+      cli={toCliCommand({ service: "dynamodb", operation: "DeleteTable", params: { TableName: table }, port, region })}
       onConfirm={async () => {
         await del.mutateAsync(table)
         onDeleted?.()

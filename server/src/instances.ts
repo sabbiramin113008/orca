@@ -15,6 +15,8 @@ export interface PublicInstance {
   /** Increments every time the emulator restarts (new keys + CA). The UI uses it to clear caches. */
   generation: number;
   endpoint: string;
+  /** The `region` from the emulator's `config` file: the console's default region for this instance. */
+  region: string;
 }
 
 /** What only the proxy may see. */
@@ -26,6 +28,7 @@ export interface InstanceSecrets {
 
 interface Entry extends InstanceSecrets {
   port: number;
+  region: string;
   fingerprint: string;
   generation: number;
   status: InstanceStatus;
@@ -50,6 +53,7 @@ export function parseIni(text: string): Record<string, string> {
 
 export interface Loaded extends InstanceSecrets {
   fingerprint: string;
+  region: string;
 }
 
 /**
@@ -70,7 +74,9 @@ export async function loadInstance(dir: string): Promise<Loaded | null> {
     const secretAccessKey = creds["aws_secret_access_key"];
     if (!accessKeyId || !secretAccessKey || ca.length === 0 || config.length === 0) return null;
     const fingerprint = createHash("sha256").update(credsText).update("\0").update(ca).digest("hex");
-    return { accessKeyId, secretAccessKey, ca, fingerprint };
+    const configured = parseIni(config)["region"] ?? "";
+    const region = /^[a-z]{2,}(?:-[a-z]+)+-\d$/.test(configured) ? configured : "us-east-1";
+    return { accessKeyId, secretAccessKey, ca, fingerprint, region };
   } catch {
     return null;
   }
@@ -150,6 +156,7 @@ export class InstanceRegistry extends EventEmitter {
         status: e.status,
         generation: e.generation,
         endpoint: `https://127.0.0.1:${e.port}`,
+        region: e.region,
       }));
   }
 

@@ -22,7 +22,7 @@ export function UploadDialog({ bucket, prefix, initial, onClose }: { bucket: str
 }
 
 function Body({ bucket, prefix, initial, onClose }: { bucket: string; prefix: string; initial: File[]; onClose: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const put = usePutObject(bucket)
   const refresh = useInvalidateObjects(bucket, prefix)
   const picker = useRef<HTMLInputElement>(null)
@@ -58,7 +58,7 @@ function Body({ bucket, prefix, initial, onClose }: { bucket: string; prefix: st
   const pending = items.filter((i) => i.status === "queued" || i.status === "error").length
   const allDone = items.length > 0 && items.every((i) => i.status === "done")
   const cli = items
-    .map((i) => toCliCommand({ service: "s3", operation: "PutObject", params: { Bucket: bucket, Key: i.key, Body: `./${i.file.name}` }, port }))
+    .map((i) => toCliCommand({ service: "s3", operation: "PutObject", params: { Bucket: bucket, Key: i.key, Body: `./${i.file.name}` }, port, region }))
     .join("\n")
 
   function onDrop(e: DragEvent) {

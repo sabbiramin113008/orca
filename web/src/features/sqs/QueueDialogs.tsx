@@ -19,7 +19,7 @@ export function CreateQueueDialog({ open, onOpenChange }: { open: boolean; onOpe
 }
 
 function CreateBody({ onClose }: { onClose: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const create = useCreateQueue()
   const [base, setBase] = useState("")
   const [fifo, setFifo] = useState(false)
@@ -31,6 +31,7 @@ function CreateBody({ onClose }: { onClose: () => void }) {
     service: "sqs",
     operation: "CreateQueue",
     port,
+    region,
     params: { QueueName: input.QueueName, ...(input.Attributes ? { Attributes: input.Attributes } : {}) },
   })
 
@@ -78,7 +79,7 @@ function CreateBody({ onClose }: { onClose: () => void }) {
 
 /** Deleting a queue needs a confirm (§5.7). Only buckets and tables need their name typed. */
 export function DeleteQueueDialog({ queue, onClose, onDeleted }: { queue: { name: string; url: string } | null; onClose: () => void; onDeleted?: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const del = useDeleteQueue()
   if (!queue) return null
   return (
@@ -89,7 +90,7 @@ export function DeleteQueueDialog({ queue, onClose, onDeleted }: { queue: { name
       description={`This permanently deletes the queue “${queue.name}” and every message in it. It cannot be undone.`}
       confirmLabel="Delete queue"
       destructive
-      cli={toCliCommand({ service: "sqs", operation: "DeleteQueue", params: { QueueUrl: queue.url }, port })}
+      cli={toCliCommand({ service: "sqs", operation: "DeleteQueue", params: { QueueUrl: queue.url }, port, region })}
       onConfirm={async () => {
         await del.mutateAsync(queue.url)
         onDeleted?.()
@@ -99,7 +100,7 @@ export function DeleteQueueDialog({ queue, onClose, onDeleted }: { queue: { name
 }
 
 export function PurgeQueueDialog({ queue, onClose, onPurged }: { queue: { name: string; url: string } | null; onClose: () => void; onPurged?: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const purge = usePurgeQueue()
   if (!queue) return null
   return (
@@ -110,7 +111,7 @@ export function PurgeQueueDialog({ queue, onClose, onPurged }: { queue: { name: 
       description={`This removes every message from “${queue.name}” (including ones currently in flight). The queue itself stays. Real SQS allows one purge per queue every 60 seconds.`}
       confirmLabel="Purge queue"
       destructive
-      cli={toCliCommand({ service: "sqs", operation: "PurgeQueue", params: { QueueUrl: queue.url }, port })}
+      cli={toCliCommand({ service: "sqs", operation: "PurgeQueue", params: { QueueUrl: queue.url }, port, region })}
       onConfirm={async () => {
         await purge.mutateAsync(queue.url)
         onPurged?.()

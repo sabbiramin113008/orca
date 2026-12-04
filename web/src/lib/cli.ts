@@ -39,9 +39,11 @@ export interface CliInput {
   params?: Record<string, unknown>
   /** Emulator port the command should target. */
   port: number
+  /** Region the command should target (adds `--region`). */
+  region?: string
 }
 
-export function toCliCommand({ service, operation, params = {}, port }: CliInput): string {
+export function toCliCommand({ service, operation, params = {}, port, region }: CliInput): string {
   const env =
     `AWS_CONFIG_FILE="$HOME/.aws/emulator/${port}/config" ` +
     `AWS_SHARED_CREDENTIALS_FILE="$HOME/.aws/emulator/${port}/emulator_credentials"`
@@ -59,5 +61,6 @@ export function toCliCommand({ service, operation, params = {}, port }: CliInput
       parts.push(flag, argValue(value))
     }
   }
+  if (region) parts.push("--region", region)
   return parts.join(" ")
 }

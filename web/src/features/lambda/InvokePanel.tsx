@@ -14,7 +14,7 @@ const LOG_STYLE = { start: "text-muted-foreground", end: "text-muted-foreground"
 
 /** Invoke a function with a JSON payload and show the response and the log tail (§5.5). */
 export function InvokePanel({ name, active, stateText }: { name: string; active: boolean; stateText: string | undefined }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const invoke = useInvoke(name)
   const [payload, setPayload] = useState("{}")
   const [type, setType] = useState<InvocationType>("RequestResponse")
@@ -24,6 +24,7 @@ export function InvokePanel({ name, active, stateText }: { name: string; active:
       service: "lambda",
       operation: "Invoke",
       port,
+      region,
       params: { FunctionName: name, ...(type === "Event" ? { InvocationType: "Event" } : { LogType: "Tail" }), CliBinaryFormat: "raw-in-base64-out", Payload: payload.trim() === "" ? "{}" : payload },
     }) + " response.json"
 

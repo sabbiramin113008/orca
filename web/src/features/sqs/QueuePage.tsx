@@ -20,7 +20,7 @@ import { useAws } from "@/lib/queries"
 const ts = (v: string | undefined) => (v && /^\d+$/.test(v) ? new Date(Number(v)).toLocaleTimeString([], { hour12: false }) : "-")
 
 export function QueuePage({ queue, filter, onFilterChange, onDeleted }: { queue: string; filter: string; onFilterChange: (v: string) => void; onDeleted: () => void }) {
-  const { port, readOnly } = useAws()
+  const { port, region, readOnly } = useAws()
   const urlQuery = useQueueUrl(queue)
   const url = urlQuery.data
   const attrs = useQueueAttributes(url)
@@ -119,7 +119,7 @@ export function QueuePage({ queue, filter, onFilterChange, onDeleted }: { queue:
                 <Button type="submit" size="sm" disabled={problem !== null || receive.isPending}>{receive.isPending ? "Receiving…" : "Receive messages"}</Button>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   Same with the AWS CLI
-                  <CopyButton label="Copy as AWS CLI" value={toCliCommand({ service: "sqs", operation: "ReceiveMessage", port, params: { QueueUrl: url, MaxNumberOfMessages: Number(form.max) || 10, VisibilityTimeout: Number(form.visibility), WaitTimeSeconds: Number(form.wait), MessageAttributeNames: ["All"], MessageSystemAttributeNames: ["All"] } })} />
+                  <CopyButton label="Copy as AWS CLI" value={toCliCommand({ service: "sqs", operation: "ReceiveMessage", port, region, params: { QueueUrl: url, MaxNumberOfMessages: Number(form.max) || 10, VisibilityTimeout: Number(form.visibility), WaitTimeSeconds: Number(form.wait), MessageAttributeNames: ["All"], MessageSystemAttributeNames: ["All"] } })} />
                 </span>
               </form>
               {problem && <p className="mt-2 text-xs text-muted-foreground">{problem}</p>}

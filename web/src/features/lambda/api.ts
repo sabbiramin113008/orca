@@ -8,9 +8,9 @@ const POLL_MS = 2000
 
 /** All functions. Polls while any function is not Active yet (the emulator creates them asynchronously). */
 export function useFunctions() {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useQuery({
-    queryKey: awsKey(port, "lambda", "functions"),
+    queryKey: awsKey(port, region, "lambda", "functions"),
     queryFn: async ({ signal }): Promise<FunctionConfiguration[]> => {
       const all: FunctionConfiguration[] = []
       let marker: string | undefined
@@ -36,9 +36,9 @@ export function useFunctions() {
 }
 
 export function useFunction(name: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useQuery({
-    queryKey: awsKey(port, "lambda", "function", name),
+    queryKey: awsKey(port, region, "lambda", "function", name),
     queryFn: async ({ signal }) => {
       const out = await clients.lambda.send(new GetFunctionCommand({ FunctionName: name }), { abortSignal: signal })
       return { config: out.Configuration!, tags: out.Tags ?? {} }

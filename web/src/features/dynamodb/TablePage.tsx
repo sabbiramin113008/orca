@@ -62,7 +62,7 @@ const MAX_COLUMNS = 12
 const wire = (item: Item): unknown => JSON.parse(itemToDynamoJson(item))
 
 export function TablePage({ table, search, onSearchChange, onDeleted }: { table: string; search: TableSearch; onSearchChange: (patch: Partial<TableSearch>) => void; onDeleted: () => void }) {
-  const { port, readOnly } = useAws()
+  const { port, region, readOnly } = useAws()
   const desc = useTable(table)
   const keys = useMemo(() => keysOf(desc.data), [desc.data])
   const active = desc.data?.TableStatus === "ACTIVE" || (desc.data !== undefined && desc.data.TableStatus === undefined)
@@ -95,13 +95,13 @@ export function TablePage({ table, search, onSearchChange, onDeleted }: { table:
   }, [rows, keys])
 
   const cliBase = queryMode && built?.ok
-    ? toCliCommand({ service: "dynamodb", operation: "Query", port, params: { TableName: table, KeyConditionExpression: built.input.KeyConditionExpression, ExpressionAttributeNames: built.input.ExpressionAttributeNames, ExpressionAttributeValues: Object.fromEntries(Object.entries(built.input.ExpressionAttributeValues ?? {}).map(([k, v]) => [k, v])) } })
-    : toCliCommand({ service: "dynamodb", operation: "Scan", port, params: { TableName: table } })
+    ? toCliCommand({ service: "dynamodb", operation: "Query", port, region, params: { TableName: table, KeyConditionExpression: built.input.KeyConditionExpression, ExpressionAttributeNames: built.input.ExpressionAttributeNames, ExpressionAttributeValues: Object.fromEntries(Object.entries(built.input.ExpressionAttributeValues ?? {}).map(([k, v]) => [k, v])) } })
+    : toCliCommand({ service: "dynamodb", operation: "Scan", port, region, params: { TableName: table } })
 
   const deleteCli = (list: Item[]) =>
     list.length === 1
-      ? toCliCommand({ service: "dynamodb", operation: "DeleteItem", port, params: { TableName: table, Key: wire(Object.fromEntries(keyNames(keys).map((n) => [n, list[0]![n]!]))) } })
-      : toCliCommand({ service: "dynamodb", operation: "BatchWriteItem", port, params: { RequestItems: { [table]: list.map((it) => ({ DeleteRequest: { Key: wire(Object.fromEntries(keyNames(keys).map((n) => [n, it[n]!]))) } })) } } })
+      ? toCliCommand({ service: "dynamodb", operation: "DeleteItem", port, region, params: { TableName: table, Key: wire(Object.fromEntries(keyNames(keys).map((n) => [n, list[0]![n]!]))) } })
+      : toCliCommand({ service: "dynamodb", operation: "BatchWriteItem", port, region, params: { RequestItems: { [table]: list.map((it) => ({ DeleteRequest: { Key: wire(Object.fromEntries(keyNames(keys).map((n) => [n, it[n]!]))) } })) } } })
 
   const d = desc.data
   return (
@@ -184,7 +184,7 @@ export function TablePage({ table, search, onSearchChange, onDeleted }: { table:
                   title: queryMode ? "No items match this query" : "This table has no items",
                   description: readOnly ? "Orca is in read-only mode, so items cannot be created here." : queryMode ? "Try a different key." : "Create an item to get started.",
                   ...(readOnly || queryMode ? {} : { action: <Button onClick={() => setTarget("new")}><Plus /> Create item</Button> }),
-                  cli: toCliCommand({ service: "dynamodb", operation: "PutItem", port, params: { TableName: table, Item: { [keys.pk?.name ?? "PK"]: { [keys.pk?.type ?? "S"]: "VALUE" } } } }),
+                  cli: toCliCommand({ service: "dynamodb", operation: "PutItem", port, region, params: { TableName: table, Item: { [keys.pk?.name ?? "PK"]: { [keys.pk?.type ?? "S"]: "VALUE" } } } }),
                 }}
                 toolbar={
                   <>

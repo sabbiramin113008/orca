@@ -57,3 +57,10 @@ describe("toCliCommand", () => {
     expect(cmd).not.toContain("payload")
   })
 })
+
+describe("region", () => {
+  it("adds --region only when one is given", () => {
+    expect(toCliCommand({ service: "sqs", operation: "ListQueues", port: 9297 })).toBe(`${ENV} aws sqs list-queues`)
+    expect(toCliCommand({ service: "sqs", operation: "ListQueues", port: 9297, region: "eu-west-1" })).toBe(`${ENV} aws sqs list-queues --region eu-west-1`)
+  })
+})

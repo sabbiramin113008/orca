@@ -41,7 +41,7 @@ function templateFor(keys: TableKeys): { format: Format; text: string } {
 }
 
 function Body({ table, keys, target, readOnly, onDelete, onClose }: ItemDialogProps & { target: Item | "new" }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const put = usePutItem(table)
   const original = target === "new" ? null : target
   const names = keyNames(keys)
@@ -85,7 +85,7 @@ function Body({ table, keys, target, readOnly, onDelete, onClose }: ItemDialogPr
   }
 
   const cli = parsed.ok
-    ? toCliCommand({ service: "dynamodb", operation: "PutItem", port, params: { TableName: table, Item: JSON.parse(itemToDynamoJson(parsed.value)) as unknown } })
+    ? toCliCommand({ service: "dynamodb", operation: "PutItem", port, region, params: { TableName: table, Item: JSON.parse(itemToDynamoJson(parsed.value)) as unknown } })
     : null
 
   const title = original === null ? "Create item" : readOnly ? "Item" : "Edit item"

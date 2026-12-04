@@ -1,9 +1,9 @@
 import { ListBucketsCommand, PutObjectCommand } from "@aws-sdk/client-s3"
 import { ListTablesCommand } from "@aws-sdk/client-dynamodb"
-import { SendMessageCommand } from "@aws-sdk/client-sqs"
+import { ListQueuesCommand, SendMessageCommand } from "@aws-sdk/client-sqs"
 import { FetchHttpHandler } from "@smithy/fetch-http-handler"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { createClients } from "./aws"
+import { createClients, getClients, regionChoices, REGION_PATTERN, REGIONS } from "./aws"
 
 let seen: { url: string; headers: Headers; method: string }[]
 
@@ -64,5 +64,31 @@ describe("createClients", () => {
     const other = createClients(9300, handler())
     const r = await send(other.dynamodb.send(new ListTablesCommand({})))
     expect(r.headers.get("x-console-instance")).toBe("9300")
+  })
+})
+
+describe("regions", () => {
+  const handler = () => ({ requestHandler: new FetchHttpHandler() })
+
+  it("signs with the region it was created for", async () => {
+    const eu = createClients(9297, { ...handler(), region: "eu-west-1" })
+    const r = await send(eu.sqs.send(new ListQueuesCommand({})))
+    expect(r.headers.get("authorization")).toMatch(/Credential=console\/\d{8}\/eu-west-1\/sqs\/aws4_request/)
+    const t = await send(eu.dynamodb.send(new ListTablesCommand({})))
+    expect(t.headers.get("authorization")).toMatch(/\/eu-west-1\/dynamodb\//)
+  })
+
+  it("keeps one set of clients per port and region", () => {
+    expect(getClients(9297, "eu-west-1")).toBe(getClients(9297, "eu-west-1"))
+    expect(getClients(9297, "eu-west-1")).not.toBe(getClients(9297, "us-east-1"))
+    expect(getClients(9297, "eu-west-1")).not.toBe(getClients(9298, "eu-west-1"))
+  })
+
+  it("offers the instance default and the current region even when they are not in the list", () => {
+    expect(regionChoices("eu-west-1", "us-east-1")).toHaveLength(REGIONS.length)
+    const out = regionChoices("us-gov-west-1", "me-central-1")
+    expect(out.slice(0, 2).sort()).toEqual(["me-central-1", "us-gov-west-1"])
+    expect(REGION_PATTERN.test("us-gov-west-1")).toBe(true)
+    expect(REGION_PATTERN.test("eu west")).toBe(false)
   })
 })

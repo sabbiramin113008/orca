@@ -40,13 +40,13 @@ const columns: ColumnDef<FunctionConfiguration, unknown>[] = [
 ]
 
 export function FunctionsPage() {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const fns = useFunctions()
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b px-4 py-3">
         <h1 className="text-base font-medium">Lambda functions</h1>
-        <span className="text-xs text-muted-foreground">us-east-1 · Orca views and invokes functions; it does not deploy them</span>
+        <span className="text-xs text-muted-foreground">{region} · Orca views and invokes functions; it does not deploy them</span>
       </div>
       <div className="min-h-0 flex-1">
         <DataTable
@@ -61,7 +61,7 @@ export function FunctionsPage() {
           empty={{
             title: "No functions yet",
             description: "Deploy a function with the AWS CLI or your infrastructure tool. Orca does not create or update functions.",
-            cli: toCliCommand({ service: "lambda", operation: "CreateFunction", port, params: { FunctionName: "FUNCTION_NAME", Runtime: "python3.12", Role: "arn:aws:iam::000000000000:role/ROLE", Handler: "index.handler", ZipFile: "fileb://function.zip" } }),
+            cli: toCliCommand({ service: "lambda", operation: "CreateFunction", port, region, params: { FunctionName: "FUNCTION_NAME", Runtime: "python3.12", Role: "arn:aws:iam::000000000000:role/ROLE", Handler: "index.handler", ZipFile: "fileb://function.zip" } }),
           }}
           toolbar={<Button variant="outline" size="sm" onClick={() => void fns.refetch()} disabled={fns.isFetching} aria-label="Refresh functions"><RotateCw className={fns.isFetching ? "animate-spin" : ""} /></Button>}
         />

@@ -6,6 +6,8 @@ export interface Instance {
   /** Increments every time the emulator restarts; used to clear cached resources. */
   generation: number
   endpoint: string
+  /** The region in the emulator's config file: the default until the user picks another. */
+  region: string
 }
 
 export interface Meta {

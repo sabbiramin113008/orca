@@ -14,7 +14,7 @@ import { useAws } from "@/lib/queries"
 const count = (n: number | undefined) => <span className="mono text-xs text-muted-foreground">{n ?? "-"}</span>
 
 export function QueuesPage() {
-  const { port, readOnly } = useAws()
+  const { port, region, readOnly } = useAws()
   const queues = useQueues()
   const [createOpen, setCreateOpen] = useState(false)
   const [deleting, setDeleting] = useState<QueueRow | null>(null)
@@ -64,7 +64,7 @@ export function QueuesPage() {
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b px-4 py-3">
         <h1 className="text-base font-medium">SQS queues</h1>
-        <span className="text-xs text-muted-foreground">us-east-1 · counts are approximate; use Refresh to update</span>
+        <span className="text-xs text-muted-foreground">{region} · counts are approximate; use Refresh to update</span>
       </div>
       <div className="min-h-0 flex-1">
         <DataTable
@@ -80,7 +80,7 @@ export function QueuesPage() {
             title: "No queues yet",
             description: readOnly ? "Orca is in read-only mode, so queues cannot be created here." : "Create a queue to start sending messages.",
             ...(readOnly ? {} : { action: <Button onClick={() => setCreateOpen(true)}><Plus /> Create queue</Button> }),
-            cli: toCliCommand({ service: "sqs", operation: "CreateQueue", params: { QueueName: "QUEUE_NAME" }, port }),
+            cli: toCliCommand({ service: "sqs", operation: "CreateQueue", params: { QueueName: "QUEUE_NAME" }, port, region }),
           }}
           toolbar={
             <>

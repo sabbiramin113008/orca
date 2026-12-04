@@ -12,17 +12,26 @@ function makeCert(dir) {
   return { key: readFileSync(`${dir}/k.pem`), cert: readFileSync(`${dir}/c.pem`) };
 }
 function tmp() { return mkdtempSync(path.join(tmpdir(), "orca-test-")); }
-function writeInstance(root, port, { akid = "AKIAFAKE", secret = "SECRETFAKE", ca }) {
+function writeInstance(root, port, { akid = "AKIAFAKE", secret = "SECRETFAKE", ca, region = "us-east-1" }) {
   const d = path.join(root, String(port));
   mkdirSync(d, { recursive: true });
   writeFileSync(path.join(d, "emulator_credentials"), `[default]\naws_access_key_id = ${akid}\naws_secret_access_key = ${secret}\n`);
-  writeFileSync(path.join(d, "config"), `[default]\nregion = us-east-1\nendpoint_url = https://127.0.0.1:${port}\nca_bundle = /container/path/ca.pem\n`);
+  writeFileSync(path.join(d, "config"), `[default]\nregion = ${region}\nendpoint_url = https://127.0.0.1:${port}\nca_bundle = /container/path/ca.pem\n`);
   writeFileSync(path.join(d, "ca.pem"), ca);
 }
 const listen = (server) => new Promise((r) => server.listen(0, "127.0.0.1", () => r(server.address().port)));
 
 test("parseIni reads keys and ignores sections", () => {
   assert.deepEqual(parseIni("[default]\na = 1\n b=two words \n#x\n"), { a: "1", b: "two words" });
+});
+
+test("loadInstance reads the default region from config, and falls back to us-east-1 when it is missing or odd", async () => {
+  const root = tmp();
+  const { cert } = makeCert(root);
+  for (const [name, region, want] of [["a", "eu-west-1", "eu-west-1"], ["b", "ap-southeast-2", "ap-southeast-2"], ["c", "not a region", "us-east-1"], ["d", "", "us-east-1"]]) {
+    writeInstance(root, 5000, { ca: cert, region });
+    assert.equal((await loadInstance(path.join(root, "5000"))).region, want, name);
+  }
 });
 
 test("loadInstance requires all three files with usable content", async () => {

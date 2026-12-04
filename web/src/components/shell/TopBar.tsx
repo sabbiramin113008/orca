@@ -1,9 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router"
 import { Command, Monitor, Moon, Sun } from "lucide-react"
 import { Fragment } from "react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { REGION } from "@/lib/aws"
+import { RegionSelect } from "@/components/shell/RegionSelect"
 import { serviceFromPath } from "@/lib/services"
 import type { ThemePreference } from "@/lib/theme"
 
@@ -37,8 +36,7 @@ export function TopBar({ onPalette, theme, onTheme }: { onPalette: () => void; t
     <header className="flex h-12 shrink-0 items-center gap-3 border-b px-4">
       <Breadcrumb />
       <div className="ml-auto flex items-center gap-2">
-        {/* Fixed in v1 (§8.2.6), shown read-only. */}
-        <Badge variant="outline" className="mono" title="Region is fixed in v1">{REGION}</Badge>
+        <RegionSelect />
         <Button variant="outline" size="sm" onClick={() => onTheme(NEXT[theme])} aria-label={`Theme: ${theme}. Click to change.`} title={`Theme: ${theme}`}>
           <Icon />
         </Button>

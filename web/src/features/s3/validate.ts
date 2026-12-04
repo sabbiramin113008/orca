@@ -1,3 +1,4 @@
+import type { BucketLocationConstraint } from "@aws-sdk/client-s3"
 /**
  * Client-side hints for S3 bucket names (3-63 chars; lowercase letters, digits, dots, hyphens; start and
  * end with a letter or digit; not an IP address). Only a hint: the emulator has the final say, and its
@@ -16,3 +17,8 @@ export function validateBucketName(name: string): string | null {
 }
 
 export const isValidBucketName = (name: string): boolean => name.length > 0 && validateBucketName(name) === null
+
+/** Outside `us-east-1`, CreateBucket must say which region the bucket belongs to. */
+export function bucketLocation(region: string): { CreateBucketConfiguration?: { LocationConstraint: BucketLocationConstraint } } {
+  return region === "us-east-1" ? {} : { CreateBucketConfiguration: { LocationConstraint: region as BucketLocationConstraint } }
+}

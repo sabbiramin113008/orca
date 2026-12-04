@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { toCliCommand } from "@/lib/cli"
 import { useAws } from "@/lib/queries"
 import { useBucketObjectCount, useCreateBucket, useDeleteBucket } from "@/features/s3/api"
-import { isValidBucketName, validateBucketName } from "@/features/s3/validate"
+import { bucketLocation, isValidBucketName, validateBucketName } from "@/features/s3/validate"
 
 export function CreateBucketDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   return (
@@ -20,7 +20,7 @@ export function CreateBucketDialog({ open, onOpenChange }: { open: boolean; onOp
 }
 
 function CreateBody({ onClose }: { onClose: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const create = useCreateBucket()
   const [name, setName] = useState("")
   const hint = validateBucketName(name)
@@ -37,7 +37,7 @@ function CreateBody({ onClose }: { onClose: () => void }) {
       >
         <DialogHeader>
           <DialogTitle>Create bucket</DialogTitle>
-          <DialogDescription>Buckets are created in us-east-1.</DialogDescription>
+          <DialogDescription>Buckets are created in {region}.</DialogDescription>
         </DialogHeader>
         <label className="flex flex-col gap-1.5 text-sm">
           Bucket name
@@ -58,7 +58,7 @@ function CreateBody({ onClose }: { onClose: () => void }) {
             {hint ?? "3 to 63 characters: lowercase letters, digits, dots and hyphens."}
           </span>
         </label>
-        <CliPreview command={toCliCommand({ service: "s3", operation: "CreateBucket", params: { Bucket: name || "BUCKET_NAME" }, port })} />
+        <CliPreview command={toCliCommand({ service: "s3", operation: "CreateBucket", params: { Bucket: name || "BUCKET_NAME", ...bucketLocation(region) }, port, region })} />
         {create.error && <ErrorState compact error={create.error} />}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose} disabled={create.isPending}>Cancel</Button>
@@ -71,12 +71,12 @@ function CreateBody({ onClose }: { onClose: () => void }) {
 
 /** Deleting needs an empty bucket (§5.2): if it has objects, say how many and why it cannot be deleted. */
 export function DeleteBucketDialog({ bucket, onClose }: { bucket: string | null; onClose: () => void }) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const del = useDeleteBucket()
   const count = useBucketObjectCount(bucket ?? "", bucket !== null)
   if (bucket === null) return null
 
-  const cli = toCliCommand({ service: "s3", operation: "DeleteBucket", params: { Bucket: bucket }, port })
+  const cli = toCliCommand({ service: "s3", operation: "DeleteBucket", params: { Bucket: bucket }, port, region })
 
   if (count.isLoading || count.error || (count.data && count.data.count > 0)) {
     return (

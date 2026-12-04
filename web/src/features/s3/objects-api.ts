@@ -22,13 +22,13 @@ export interface ObjectRow {
 }
 
 const PAGE_SIZE = 200
-const objectsKey = (port: number, bucket: string, prefix: string) => awsKey(port, "s3", "objects", bucket, prefix)
+const objectsKey = (port: number, region: string, bucket: string, prefix: string) => awsKey(port, region, "s3", "objects", bucket, prefix)
 
 /** One folder level of a bucket, paged with continuation tokens (§5.2: browse by prefix as folders). */
 export function useObjects(bucket: string, prefix: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   return useInfiniteQuery({
-    queryKey: objectsKey(port, bucket, prefix),
+    queryKey: objectsKey(port, region, bucket, prefix),
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const out = await clients.s3.send(
@@ -53,7 +53,7 @@ export function sortRows(rows: ObjectRow[]): ObjectRow[] {
 }
 
 export function useDeleteObjects(bucket: string, prefix: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (keys: string[]) => {
@@ -70,14 +70,14 @@ export function useDeleteObjects(bucket: string, prefix: string) {
         if (failed) throw Object.assign(new Error(failed.Message ?? "Delete failed"), { name: failed.Code ?? "DeleteFailed", $metadata: {} })
       }
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: objectsKey(port, bucket, prefix) }),
+    onSettled: () => qc.invalidateQueries({ queryKey: objectsKey(port, region, bucket, prefix) }),
   })
 }
 
 export function useObjectInfo(bucket: string, key: string) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const head = useQuery({
-    queryKey: awsKey(port, "s3", "object", bucket, key, "head"),
+    queryKey: awsKey(port, region, "s3", "object", bucket, key, "head"),
     queryFn: async () => {
       const o = await clients.s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
       return {
@@ -91,7 +91,7 @@ export function useObjectInfo(bucket: string, key: string) {
     },
   })
   const tags = useQuery({
-    queryKey: awsKey(port, "s3", "object", bucket, key, "tags"),
+    queryKey: awsKey(port, region, "s3", "object", bucket, key, "tags"),
     queryFn: async () => (await clients.s3.send(new GetObjectTaggingCommand({ Bucket: bucket, Key: key }))).TagSet ?? [],
   })
   return { head, tags }
@@ -113,11 +113,11 @@ function toDataUrl(blob: Blob): Promise<string> {
 
 /** Inline preview for text, JSON and images up to 5 MB (§5.2). Images become `data:` URLs, which the CSP allows. */
 export function usePreview(bucket: string, key: string, contentType: string | undefined, size: number | undefined, enabled: boolean) {
-  const { port, clients } = useAws()
+  const { port, region, clients } = useAws()
   const kind: PreviewKind | null = previewKind(contentType, key)
   return useQuery<PreviewData>({
     enabled,
-    queryKey: awsKey(port, "s3", "object", bucket, key, "preview"),
+    queryKey: awsKey(port, region, "s3", "object", bucket, key, "preview"),
     queryFn: async () => {
       if (!kind) return { kind: "none", reason: "unsupported" }
       if ((size ?? 0) > PREVIEW_LIMIT) return { kind: "none", reason: "too-large" }
@@ -166,7 +166,7 @@ export function usePutObject(bucket: string) {
 }
 
 export function useInvalidateObjects(bucket: string, prefix: string) {
-  const { port } = useAws()
+  const { port, region } = useAws()
   const qc = useQueryClient()
-  return () => qc.invalidateQueries({ queryKey: objectsKey(port, bucket, prefix) })
+  return () => qc.invalidateQueries({ queryKey: objectsKey(port, region, bucket, prefix) })
 }

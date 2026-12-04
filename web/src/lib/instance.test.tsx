@@ -8,7 +8,7 @@ import { detectRestarts, useRestartWatcher } from "./instance"
 const warning = vi.fn()
 vi.mock("sonner", () => ({ toast: { warning: (m: string) => warning(m) } }))
 
-const inst = (port: number, generation: number, status: Instance["status"] = "running"): Instance => ({ port, generation, status, endpoint: `https://127.0.0.1:${port}` })
+const inst = (port: number, generation: number, status: Instance["status"] = "running"): Instance => ({ port, generation, status, endpoint: `https://127.0.0.1:${port}`, region: "us-east-1" })
 
 describe("detectRestarts", () => {
   it("reports only ports whose generation increased", () => {
